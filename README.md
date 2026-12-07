@@ -1,10 +1,10 @@
-# 反重力社区版增强与恢复
+# Antigravity Plus · 反重力社区增强版
 
-**给 Windows 版 Antigravity 加上简体中文界面、可点开的额度与上下文看板，以及更好用的会话工具。**
+**简体汉化、实时额度与上下文看板、会话工具，装进同一个控制中心。**
 
 本项目基于 Antigravity Community Kit 3.1.0，把受 Agy Powertools 启发的阶段汇报、会话导出和命令搜索整合进同一个控制中心。反重力本体更新后，可用桌面恢复工具重新接入这套增强功能。
 
-[下载增强包源码](https://github.com/djgun2233/antigravity-community-recovery/archive/refs/heads/main.zip) · [查看安装步骤](#安装增强版) · [查看兼容性](#兼容性与数据范围)
+[下载增强包源码](https://github.com/djgun2233/antigravity-community-plus/archive/refs/heads/main.zip) · [查看安装步骤](#安装增强版) · [查看兼容性](#兼容性与数据范围)
 
 ## Gemini Pulse · 额度与上下文一眼看清
 
@@ -39,7 +39,7 @@
 需要 Windows、Python 3.10+、默认用户安装路径下的 Antigravity，以及一套能正常运行的 Community Kit 3.1.0。**Powertools 无需另装。**
 
 1. 安装 [Antigravity Community Kit v3.1.0](https://github.com/yuhaojie217/antigravity-community-kit/releases/tag/v3.1.0)。
-2. [下载本项目源码](https://github.com/djgun2233/antigravity-community-recovery/archive/refs/heads/main.zip)并解压。完全退出反重力，包括右下角托盘进程。
+2. [下载本项目源码](https://github.com/djgun2233/antigravity-community-plus/archive/refs/heads/main.zip)并解压。完全退出反重力，包括右下角托盘进程。
 3. 在解压目录打开 PowerShell，先检查兼容性，再安装：
 
    ```powershell
