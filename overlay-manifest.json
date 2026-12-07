@@ -1,0 +1,38 @@
+{
+  "injector/custom-theme-main.js": {
+    "original": "b78a5f400061608ff5268bbb17c4bb0b0dd56dd2c4416474426b089087d95ebd",
+    "overlay": "f89353ce4ec4b1da9ba7931941e65dcdfdbee4553be19529b76b2cc4767fca12"
+  },
+  "plugins/gemini-pulse/sidecars/pulse/conversation-tools.mjs": {
+    "original": null,
+    "overlay": "faea5a51da375c1670020a80bb45dc7eb004f96739c753ed4de1555b4e29a030"
+  },
+  "plugins/gemini-pulse/sidecars/pulse/local-access.mjs": {
+    "original": null,
+    "overlay": "d0d9f4cbe84658d2b167c5e7124c334556304db6da34cf3407989db4981ad3e8"
+  },
+  "plugins/gemini-pulse/sidecars/pulse/server.mjs": {
+    "original": "f73a5c9b563f8453be8a7c1490905dcf888c79b414d28ed8a63eb2c37b84aef1",
+    "overlay": "6b2c8bec8f774a94c18ad4b50b3d3212156d8e10558f816a0dfbeed30d5ddb72"
+  },
+  "plugins/gemini-pulse/sidecars/pulse/stage-updates.mjs": {
+    "original": null,
+    "overlay": "78ca18df3115aa8d2b041ababc14df8a0b0111e258ccd76361772367ce7e7f8e"
+  },
+  "plugins/gemini-pulse/sidecars/pulse/ui.html": {
+    "original": "29d5ee0595e37c24f7b52f197979420d8f0e770c4dff1ca3d9b2e39eb0c64710",
+    "overlay": "eadbdedae7b84179a557153094d74ed29343b19adbfb6f521d41573d58e39f22"
+  },
+  "plugins/gemini-pulse/sidecars/pulse/windows-files.mjs": {
+    "original": null,
+    "overlay": "c18af4b3178b1efa667e6b95ee22d1c73a917183d8dba86677787f8ebb8ef7f8"
+  },
+  "plugins/hakimi-pet/plugin-host.js": {
+    "original": "572db51351535e3dddb79bd2b93573b09c552333d80490530c264c20fa23c144",
+    "overlay": "6eedc51c5436ed0c901789c3cad8d264b29679d161d297c10f6ea1f4a0b13aa6"
+  },
+  "theme/dist/renderer.js": {
+    "original": "91fad753c91a26d33039149abc63c0bf2d5a3c40bb4668de09ec364bbf7aed49",
+    "overlay": "c2822d636dc8acfe7234f1e63ffb230ac0e4e7ac835bcfd2c6e1c862607ae284"
+  }
+}

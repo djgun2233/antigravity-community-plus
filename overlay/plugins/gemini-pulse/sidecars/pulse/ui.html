@@ -1,0 +1,2812 @@
+<!doctype html>
+<html lang="zh-CN" data-surface="google">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>额度与上下文 · Gemini Pulse</title>
+  <style>
+    /* ==========================================================================
+       Gemini Pulse · Direction A Refined Inspector (v1.1.0)
+       Harmonized monochromatic segment palette, hairline cards, semantic quota
+       thresholds (>50% good / 20-50% warn / <20% danger) & zero-dep micro-motion.
+       ========================================================================== */
+    :root,
+    html[data-surface="google"] {
+      --bg: #fbfdff;
+      --surface: #ffffff;
+      --surface-subtle: #f4f8fd;
+      --ink: #1b1f24;
+      --ink-secondary: #525866;
+      --ink-muted: #7b8394;
+      --line: #e3e8ef;
+      --line-subtle: #edf2f8;
+      --accent: #1a73e8;
+      --accent-soft: rgba(26, 115, 232, 0.09);
+      --accent-ring: rgba(26, 115, 232, 0.24);
+      --good: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --quota-good: #16a34a;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.035);
+
+      /* Harmonized Google blue gradient + cool neutral + soft violet */
+      --seg-tools: #1a73e8;
+      --seg-messages: #669df6;
+      --seg-system: #64748b;
+      --seg-rules: #94a3b8;
+      --seg-thinking: #8b74d9;
+      --seg-track: #edf1f7;
+    }
+
+    html[data-surface="claude"] {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --surface-subtle: #f3f0e8;
+      --ink: #292724;
+      --ink-secondary: #5c5953;
+      --ink-muted: #858179;
+      --line: #e6e2d8;
+      --line-subtle: #f0ece3;
+      --accent: #c96442;
+      --accent-soft: rgba(201, 100, 66, 0.10);
+      --accent-ring: rgba(201, 100, 66, 0.26);
+      --good: #2f855a;
+      --warn: #c07a1a;
+      --danger: #c53030;
+      --quota-good: #2f855a;
+      --shadow-sm: 0 1px 2px rgba(41, 39, 36, 0.035);
+
+      /* Warm terracotta gradient + stone neutral + muted plum */
+      --seg-tools: #c96442;
+      --seg-messages: #e09175;
+      --seg-system: #736d63;
+      --seg-rules: #a69f93;
+      --seg-thinking: #9274b8;
+      --seg-track: #ede9df;
+    }
+
+    html[data-surface="dark"] {
+      --bg: #101418;
+      --surface: #161b22;
+      --surface-subtle: #1c222b;
+      --ink: #e8edf4;
+      --ink-secondary: #9ba4b2;
+      --ink-muted: #6e7785;
+      --line: #262e38;
+      --line-subtle: #1d242d;
+      --accent: #7cacf8;
+      --accent-soft: rgba(124, 172, 248, 0.12);
+      --accent-ring: rgba(124, 172, 248, 0.30);
+      --good: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --quota-good: #34d399;
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.22);
+
+      /* Cool ice-blue gradient + slate neutral + soft violet */
+      --seg-tools: #7cacf8;
+      --seg-messages: #4876ba;
+      --seg-system: #7b8494;
+      --seg-rules: #4e5766;
+      --seg-thinking: #a78bfa;
+      --seg-track: #222933;
+    }
+
+    html[data-surface="nebula"] {
+      --bg: #faf8ff; --surface: #ffffff; --surface-subtle: #f3eeff;
+      --ink: #231e33; --ink-secondary: #5c5376; --ink-muted: #7c7198;
+      --line: #e2daf6; --line-subtle: #eee8fb;
+      --accent: #8839ef; --accent-soft: rgba(136,57,239,0.10); --accent-ring: rgba(136,57,239,0.28);
+      --good: #16a34a; --warn: #d97706; --danger: #dc2626; --quota-good: #16a34a;
+      --seg-tools: #8839ef; --seg-messages: #ea76cb; --seg-system: #7c7198; --seg-rules: #a99fc2; --seg-thinking: #df8e1d; --seg-track: #eee8fb;
+    }
+    html[data-surface="everforest"] {
+      --bg: #f6f9f4; --surface: #fcfefb; --surface-subtle: #edf3e9;
+      --ink: #223026; --ink-secondary: #4f6455; --ink-muted: #6c8272;
+      --line: #d6e2d5; --line-subtle: #e6efe5;
+      --accent: #3a7d54; --accent-soft: rgba(58,125,84,0.10); --accent-ring: rgba(58,125,84,0.26);
+      --good: #2f855a; --warn: #c07a1a; --danger: #c53030; --quota-good: #2f855a;
+      --seg-tools: #3a7d54; --seg-messages: #6ea87d; --seg-system: #5c6e61; --seg-rules: #93a698; --seg-thinking: #b5924c; --seg-track: #e6efe5;
+    }
+    html[data-surface="kanagawa"] {
+      --bg: #f6f2e4; --surface: #fbf8ee; --surface-subtle: #ede7d3;
+      --ink: #272520; --ink-secondary: #585447; --ink-muted: #767060;
+      --line: #d6ceb6; --line-subtle: #e7e0cc;
+      --accent: #264c7d; --accent-soft: rgba(38,76,125,0.10); --accent-ring: rgba(38,76,125,0.28);
+      --good: #2f7d57; --warn: #c97a2b; --danger: #c44634; --quota-good: #2f7d57;
+      --seg-tools: #264c7d; --seg-messages: #5d7fb0; --seg-system: #706a5c; --seg-rules: #a39c8c; --seg-thinking: #cc5a3b; --seg-track: #e7e0cc;
+    }
+    html[data-surface="bauhaus"] {
+      --bg: #f4f1ea; --surface: #fbf9f4; --surface-subtle: #ebe6db;
+      --ink: #111111; --ink-secondary: #3d3b38; --ink-muted: #635f59;
+      --line: #c9c2b4; --line-subtle: #ded8cb;
+      --accent: #d13429; --accent-soft: rgba(209,52,41,0.11); --accent-ring: rgba(209,52,41,0.28);
+      --good: #15803d; --warn: #ca8a04; --danger: #d13429; --quota-good: #15803d;
+      --seg-tools: #d13429; --seg-messages: #1d4ed8; --seg-system: #52504c; --seg-rules: #9c978d; --seg-thinking: #eab308; --seg-track: #e4dfd2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    ::selection {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(120, 130, 145, 0.22);
+      border-radius: 99px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(120, 130, 145, 0.38);
+      background-clip: content-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button, select {
+      font: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent-ring);
+      outline-offset: 1px;
+    }
+
+    /* Sticky Top Control Strip */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 13px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .session-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--good);
+      flex-shrink: 0;
+      position: relative;
+      transition: background 0.2s ease;
+    }
+    .live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: var(--good);
+      opacity: 0.28;
+      animation: livePulse 2.4s ease-in-out infinite;
+    }
+    .live-dot.offline {
+      background: var(--warn);
+    }
+    .live-dot.offline::after {
+      animation: none;
+      opacity: 0;
+    }
+
+    .conv-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 24px 4px 9px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink);
+      max-width: 100%;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8394' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 7px center;
+      transition: border-color 0.16s ease;
+    }
+    .conv-select:hover { border-color: var(--ink-muted); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Animated Sliding Segmented Tabs */
+    .seg-tabs {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 2px;
+      width: 84px;
+    }
+
+    .seg-slider {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: calc(50% - 2px);
+      height: calc(100% - 4px);
+      background: var(--surface);
+      border-radius: 6px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .seg-tabs[data-tab="trend"] .seg-slider {
+      transform: translateX(100%);
+    }
+
+    .seg-tab {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      padding: 3px 0;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-align: center;
+      cursor: pointer;
+      transition: color 0.16s ease;
+    }
+    .seg-tab:hover { color: var(--ink); }
+    .seg-tab.active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .icon-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent-ring);
+      background: var(--accent-soft);
+    }
+    .icon-btn svg { width: 13px; height: 13px; }
+    .icon-btn.spinning svg { animation: spinOnce 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Main Content Container */
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 13px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    /* Direction A Refined Hairline Cards */
+    .panel-block {
+      background: var(--surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: 11px;
+      padding: 12px 13px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .sec-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .sec-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .reset-chip {
+      font-size: 10px;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      padding: 1px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .cap-pill {
+      border: 1px solid var(--line);
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      border-radius: 99px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .cap-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Context Window Headline & Segmented Breathing Bar */
+    .ctx-headline {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .ctx-primary-num {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .ctx-primary-num small {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-left: 3px;
+    }
+
+    .ctx-rem-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      transition: color 0.3s ease;
+    }
+    .ctx-rem-badge.warn { color: var(--warn); }
+    .ctx-rem-badge.danger { color: var(--danger); }
+
+    .seg-bar-track {
+      height: 8px;
+      width: 100%;
+      background: var(--seg-track);
+      border-radius: 99px;
+      padding: 1px;
+      overflow: hidden;
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      margin-bottom: 10px;
+    }
+
+    .seg-piece {
+      height: 100%;
+      min-width: 3px;
+      border-radius: 99px;
+      transform-origin: left center;
+      cursor: pointer;
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, filter 0.18s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .seg-piece.enter {
+      transform: scaleX(0);
+    }
+    .seg-bar-track.has-hover .seg-piece:not(.is-active) {
+      opacity: 0.24;
+    }
+    .seg-bar-track.has-hover .seg-piece.is-active {
+      filter: brightness(1.08);
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2.5px 6px;
+      margin: 0 -6px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.18s ease;
+    }
+    .legend-row.is-dimmed { opacity: 0.35; }
+    .legend-row.is-active,
+    .legend-row:hover {
+      background: var(--surface-subtle);
+    }
+
+    .legend-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink-secondary);
+      min-width: 0;
+    }
+
+    .swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-val {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .legend-tok {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .legend-pct {
+      color: var(--ink-muted);
+      font-size: 11px;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* Inline 3-column Vital Strip */
+    .vital-strip {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-subtle);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .vital-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .vital-label {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .vital-num {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .vital-sub {
+      font-size: 10px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    .session-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: -3px 0 8px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .session-title-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .lock-chip {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .lock-chip.hidden { display: none !important; }
+
+    /* Quota Pools Ledger with Semantic Threshold Colors */
+    .quota-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .quota-pool {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+    .quota-pool:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .pool-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pool-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+    }
+
+    .pool-tag {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .bucket-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bucket-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .bucket-kind { color: var(--ink-secondary); }
+    .bucket-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bucket-stat {
+      font-weight: 600;
+      color: var(--ink);
+      transition: color 0.35s ease;
+    }
+    .bucket-stat.good { color: var(--quota-good); }
+    .bucket-stat.warn { color: var(--warn); }
+    .bucket-stat.danger { color: var(--danger); }
+    .bucket-stat.muted { color: var(--ink-muted); font-weight: 500; }
+
+    .meter-track {
+      height: 5px;
+      width: 100%;
+      background: var(--seg-track);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--quota-good);
+      transition: width 0.52s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.38s ease;
+    }
+    .meter-fill.warn { background: var(--warn); }
+    .meter-fill.danger { background: var(--danger); }
+    .meter-fill.accent { background: var(--accent); }
+
+    .quota-empty {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Recent Step Stream Table */
+    .table-scroll {
+      overflow-x: auto;
+      margin: 0 -2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    th {
+      text-align: right;
+      font-weight: 500;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      padding: 2px 4px 6px;
+      border-bottom: 1px solid var(--line-subtle);
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child { text-align: left; }
+
+    td {
+      text-align: right;
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--line-subtle);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; padding-bottom: 1px; }
+    tr:hover td { background: var(--surface-subtle); color: var(--ink); }
+
+    .step-num { font-weight: 600; color: var(--ink); }
+    .mod-tag {
+      color: var(--ink-muted);
+      font-size: 10.5px;
+      margin-left: 5px;
+    }
+
+    /* 7-Day Trend View */
+    .chart-box {
+      padding: 4px 0 2px;
+    }
+
+    .bars-grid {
+      height: 128px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      padding-top: 10px;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .day-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 5px;
+      cursor: default;
+    }
+
+    .stack-col {
+      width: 100%;
+      max-width: 26px;
+      border-radius: 5px 5px 2px 2px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column-reverse;
+      background: var(--seg-track);
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    .day-col:hover .stack-col { transform: translateY(-2px); }
+
+    .st-cache { background: var(--seg-tools); opacity: 0.88; }
+    .st-in { background: var(--seg-messages); }
+    .st-out { background: var(--seg-thinking); }
+
+    .day-lbl {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      padding-top: 5px;
+    }
+    .day-val-top {
+      font-size: 10px;
+      color: var(--ink-secondary);
+      min-height: 14px;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .rank-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rank-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+    }
+    .rank-name { font-weight: 500; color: var(--ink); }
+    .rank-tok { color: var(--ink-secondary); }
+
+    .hidden { display: none !important; }
+
+    /* Keyframes & Reduced Motion */
+    @keyframes livePulse {
+      0%, 100% { transform: scale(1); opacity: 0.30; }
+      50% { transform: scale(1.75); opacity: 0.05; }
+    }
+    @keyframes spinOnce {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* =====================================================================
+       PULSE REDESIGN v4 INTEGRATION: 5-THEME TOKENS + LIGHT/DARK + NEW UI
+       ===================================================================== */
+    :root {
+      --pulse-ease: cubic-bezier(.22, 1, .36, 1);
+      --pulse-r: 14px;
+      --pulse-r-ctl: 10px;
+      --pulse-r-tag: 999px;
+      --pulse-bw: 1px;
+      --pulse-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+      --pulse-hover: rgba(128, 128, 128, .08);
+    }
+
+    html[data-surface="kanagawa"] {
+      --bg: #F7F4EA;
+      --surface: #FDFBF5;
+      --surface-subtle: #EFEADF;
+      --line: #DDD5C3;
+      --line-subtle: #E2DBCB;
+      --ink: #1F262E;
+      --ink-secondary: #56616E;
+      --ink-muted: #6E7781;
+      --seg-track: #E6E0D2;
+      --pulse-hover: rgba(29, 62, 94, .07);
+      --accent: #1D3E5E;
+      --pulse-accent-ink: #F7F4EA;
+      --pulse-gold: #C59E4E;
+      --pulse-seal: #C84B31;
+      --pulse-ring: #1D3E5E;
+      --seg-tools: #1D3E5E;
+      --seg-system: #4A7A9C;
+      --seg-thinking: #C59E4E;
+      --seg-messages: #C84B31;
+      --seg-rules: #8D8F8A;
+      --good: #1D3E5E;
+      --warn: #B07D22;
+      --danger: #C84B31;
+      --pulse-r: 11px;
+      --pulse-r-ctl: 6px;
+      --pulse-r-tag: 4px;
+      --pulse-bw: 1px;
+      --pulse-shadow: 0 4px 16px rgba(21, 46, 71, .10);
+      --pulse-sel-bg: #1D3E5E;
+      --pulse-sel-ink: #F7F4EA;
+      --pulse-tag-bg: transparent;
+      --pulse-tag-ink: #56616E;
+      --pulse-tag-line: #CFC6B2;
+      --pulse-font: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "Microsoft YaHei UI", serif;
+      --pulse-wave: #1D3E5E;
+      --pulse-band-h: 6px;
+      --pulse-band: radial-gradient(circle at 50% 100%, transparent 0 3px, var(--pulse-wave) 3.5px 4.5px, var(--surface) 5px 7px, var(--pulse-wave) 7.5px 8.5px, var(--surface) 9px) 0 0 / 16px 8px;
+      --pulse-ambient: radial-gradient(1200px 600px at 100% 0%, rgba(29, 62, 94, .06), transparent 60%),
+        radial-gradient(900px 500px at 0% 100%, rgba(200, 75, 49, .05), transparent 60%);
+    }
+
+    html[data-surface="kanagawa"][data-agy-dark="1"] {
+      --bg: #1A1D26;
+      --surface: #222633;
+      --surface-subtle: #20242F;
+      --line: #2E3342;
+      --line-subtle: #2C3140;
+      --ink: #E6E1CF;
+      --ink-secondary: #A9A796;
+      --ink-muted: #807F74;
+      --seg-track: #2A2F3D;
+      --pulse-hover: rgba(126, 156, 216, .10);
+      --accent: #7E9CD8;
+      --pulse-accent-ink: #14161E;
+      --pulse-seal: #E46876;
+      --pulse-ring: #7E9CD8;
+      --seg-tools: #7E9CD8;
+      --seg-system: #4E7FB5;
+      --seg-thinking: #D2B165;
+      --seg-messages: #E46876;
+      --seg-rules: #7C7F78;
+      --good: #7E9CD8;
+      --warn: #D2B165;
+      --danger: #E46876;
+      --pulse-shadow: 0 6px 18px rgba(0, 0, 0, .36);
+      --pulse-sel-bg: #7E9CD8;
+      --pulse-sel-ink: #14161E;
+      --pulse-tag-ink: #A9A796;
+      --pulse-tag-line: #3A4052;
+      --pulse-wave: #7E9CD8;
+      --pulse-ambient: radial-gradient(1200px 600px at 100% 0%, rgba(126, 156, 216, .08), transparent 60%),
+        radial-gradient(900px 500px at 0% 100%, rgba(228, 104, 118, .06), transparent 60%);
+    }
+
+    html[data-surface="edgerunners"] {
+      --bg: #0B0B12;
+      --surface: #101019;
+      --surface-subtle: #16161F;
+      --line: rgba(255, 255, 255, .14);
+      --line-subtle: rgba(255, 255, 255, .07);
+      --ink: #EDEDF5;
+      --ink-secondary: #B9B9C9;
+      --ink-muted: #7C7C90;
+      --seg-track: #1B1B29;
+      --pulse-hover: rgba(0, 229, 255, .09);
+      --accent: #F2F400;
+      --pulse-accent-ink: #0A0A06;
+      --pulse-gold: #00E5FF;
+      --pulse-ring: #F2F400;
+      --seg-tools: #00E5FF;
+      --seg-system: #F2F400;
+      --seg-thinking: #FF2FB0;
+      --seg-messages: #7DF2D8;
+      --seg-rules: #6A6A80;
+      --good: #7DF2D8;
+      --warn: #F2F400;
+      --danger: #FF2FB0;
+      --pulse-r: 0px;
+      --pulse-r-ctl: 0px;
+      --pulse-r-tag: 0px;
+      --pulse-bw: 1px;
+      --pulse-shadow: 0 0 0 1px rgba(242, 244, 0, .10), 0 18px 44px -16px rgba(0, 0, 0, .95);
+      --pulse-sel-bg: #F2F400;
+      --pulse-sel-ink: #0A0A06;
+      --pulse-tag-bg: rgba(242, 244, 0, .10);
+      --pulse-tag-ink: #F2F400;
+      --pulse-tag-line: rgba(242, 244, 0, .45);
+      --pulse-font: "Cascadia Code", "Consolas", "Noto Sans SC", "Microsoft YaHei UI", monospace;
+      --pulse-band-h: 3px;
+      --pulse-band: linear-gradient(90deg, #00E5FF 0%, #F2F400 50%, #FF2FB0 100%);
+      --pulse-ambient: radial-gradient(60% 45% at 78% 12%, rgba(242, 244, 0, .07), transparent 70%),
+        radial-gradient(50% 40% at 6% 92%, rgba(0, 229, 255, .07), transparent 70%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px);
+    }
+
+    html[data-surface="google"] {
+      --bg: #F8FAFD;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F4F9;
+      --line: #E3E8EF;
+      --line-subtle: #EEF1F5;
+      --ink: #1F1F1F;
+      --ink-secondary: #444746;
+      --ink-muted: #5F6368;
+      --seg-track: #E8EDF3;
+      --pulse-hover: rgba(26, 115, 232, .06);
+      --accent: #1A73E8;
+      --pulse-accent-ink: #FFFFFF;
+      --pulse-gold: #34A853;
+      --pulse-ring: #4285F4;
+      --seg-tools: #4285F4;
+      --seg-system: #34A853;
+      --seg-thinking: #FBBC04;
+      --seg-messages: #EA4335;
+      --seg-rules: #5F6368;
+      --good: #1E8E3E;
+      --warn: #B06000;
+      --danger: #D93025;
+      --pulse-r: 18px;
+      --pulse-r-ctl: 999px;
+      --pulse-r-tag: 999px;
+      --pulse-bw: 1px;
+      --pulse-shadow: 0 1px 2px rgba(60, 64, 67, .08), 0 6px 20px -8px rgba(60, 64, 67, .14);
+      --pulse-sel-bg: #D3E3FD;
+      --pulse-sel-ink: #0B57D0;
+      --pulse-tag-bg: #F1F4F9;
+      --pulse-tag-ink: #444746;
+      --pulse-tag-line: transparent;
+      --pulse-font: "Roboto", "Noto Sans SC", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      --pulse-ambient: radial-gradient(900px 500px at 10% -10%, rgba(66, 133, 244, .05), transparent 60%),
+        radial-gradient(800px 500px at 100% 0%, rgba(52, 168, 83, .04), transparent 60%);
+    }
+
+    html[data-surface="google"][data-agy-dark="1"] {
+      --bg: #131314;
+      --surface: #1E1F20;
+      --surface-subtle: #282A2C;
+      --line: #333639;
+      --line-subtle: #26282A;
+      --ink: #E3E3E3;
+      --ink-secondary: #C4C7C5;
+      --ink-muted: #8E918F;
+      --seg-track: #333639;
+      --pulse-hover: rgba(168, 199, 250, .08);
+      --accent: #A8C7FA;
+      --pulse-accent-ink: #062E6F;
+      --pulse-gold: #81C995;
+      --pulse-ring: #8AB4F8;
+      --seg-tools: #8AB4F8;
+      --seg-system: #81C995;
+      --seg-thinking: #FDD663;
+      --seg-messages: #F28B82;
+      --seg-rules: #8E918F;
+      --good: #81C995;
+      --warn: #FDD663;
+      --danger: #F28B82;
+      --pulse-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -10px rgba(0, 0, 0, .5);
+      --pulse-sel-bg: #223352;
+      --pulse-sel-ink: #D3E3FD;
+      --pulse-tag-bg: #282A2C;
+      --pulse-tag-ink: #C4C7C5;
+      --pulse-ambient: radial-gradient(900px 500px at 10% -10%, rgba(138, 180, 248, .06), transparent 60%),
+        radial-gradient(800px 500px at 100% 0%, rgba(129, 201, 149, .04), transparent 60%);
+    }
+
+    html[data-surface="nebula"] {
+      --bg: #FBF8FF;
+      --surface: #FFFFFF;
+      --surface-subtle: #F3EEFF;
+      --line: #E6DEF8;
+      --line-subtle: #EFE9FB;
+      --ink: #2A2340;
+      --ink-secondary: #5E5678;
+      --ink-muted: #8A83A3;
+      --seg-track: #EDE6FB;
+      --pulse-hover: rgba(124, 92, 230, .08);
+      --accent: #7C5CE6;
+      --pulse-accent-ink: #FFFFFF;
+      --pulse-gold: #E0A458;
+      --pulse-ring: #7C5CE6;
+      --seg-tools: #7C5CE6;
+      --seg-system: #A58BFF;
+      --seg-thinking: #F0B86A;
+      --seg-messages: #F08BAE;
+      --seg-rules: #B9B1D6;
+      --good: #6FC3A0;
+      --warn: #E0A458;
+      --danger: #EE6C8C;
+      --pulse-r: 22px;
+      --pulse-r-ctl: 999px;
+      --pulse-r-tag: 999px;
+      --pulse-bw: 1px;
+      --pulse-shadow: 0 10px 30px -12px rgba(96, 70, 180, .24), 0 2px 6px rgba(96, 70, 180, .06);
+      --pulse-sel-bg: #E9E1FF;
+      --pulse-sel-ink: #5A3BC4;
+      --pulse-tag-bg: #F3EEFF;
+      --pulse-tag-ink: #6A52C9;
+      --pulse-tag-line: transparent;
+      --pulse-font: "Segoe UI Variable Text", "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+      --pulse-ear: #7C5CE6;
+      --pulse-ear-hi: #A58BFF;
+      --pulse-ear-in-top: #FFE3EE;
+      --pulse-ear-in-bot: #F6A6C5;
+      --pulse-ear-tuft: #FFFFFF;
+      --pulse-nose: #F08BAE;
+      --pulse-whisker: rgba(94, 86, 120, .38);
+      --pulse-ambient: radial-gradient(900px 520px at 15% -10%, rgba(124, 92, 230, .10), transparent 60%),
+        radial-gradient(700px 500px at 100% 10%, rgba(240, 139, 174, .10), transparent 60%);
+      --pulse-ico-cat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M4.2 3.2c.5-.3 1.1-.1 1.4.3L8.4 8c1-.3 2-.5 3.6-.5s2.6.2 3.6.5l2.8-4.5c.3-.4.9-.6 1.4-.3.5.3.7.9.5 1.4L18.6 10c.9 1.2 1.4 2.6 1.4 4.2 0 3.9-3.6 6.8-8 6.8s-8-2.9-8-6.8c0-1.6.5-3 1.4-4.2L3.7 4.6c-.2-.5 0-1.1.5-1.4Z'/%3E%3C/svg%3E");
+      --pulse-ico-paw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16' rx='4.6' ry='3.8' fill='%23000'/%3E%3Cellipse cx='5.6' cy='10.4' rx='2.1' ry='2.7' fill='%23000'/%3E%3Cellipse cx='9.6' cy='6.4' rx='2.1' ry='2.8' fill='%23000'/%3E%3Cellipse cx='14.4' cy='6.4' rx='2.1' ry='2.8' fill='%23000'/%3E%3Cellipse cx='18.4' cy='10.4' rx='2.1' ry='2.7' fill='%23000'/%3E%3C/svg%3E");
+    }
+
+    html[data-surface="nebula"][data-agy-dark="1"] {
+      --bg: #17142B;
+      --surface: #211D3A;
+      --surface-subtle: #2A2548;
+      --line: #353058;
+      --line-subtle: #2E294E;
+      --ink: #F4F0FF;
+      --ink-secondary: #BDB5DA;
+      --ink-muted: #8E86B0;
+      --seg-track: #2C2749;
+      --pulse-hover: rgba(165, 134, 255, .14);
+      --accent: #A586FF;
+      --pulse-accent-ink: #120E24;
+      --pulse-gold: #F0C27A;
+      --pulse-ring: #A586FF;
+      --seg-tools: #A586FF;
+      --seg-system: #7C68D6;
+      --seg-thinking: #F0C27A;
+      --seg-messages: #F08BAE;
+      --seg-rules: #6F6894;
+      --good: #7ED4B0;
+      --warn: #F0C27A;
+      --danger: #FF7C9C;
+      --pulse-shadow: 0 14px 36px -14px rgba(0, 0, 0, .7);
+      --pulse-sel-bg: #342D5C;
+      --pulse-sel-ink: #E9E1FF;
+      --pulse-tag-bg: #2A2548;
+      --pulse-tag-ink: #C9BEFF;
+      --pulse-ear: #A586FF;
+      --pulse-ear-hi: #CFC0FF;
+      --pulse-ear-in-top: #B86E9E;
+      --pulse-ear-in-bot: #653D64;
+      --pulse-ear-tuft: #E9E1FF;
+      --pulse-whisker: rgba(244, 240, 255, .36);
+      --pulse-ambient: radial-gradient(900px 520px at 15% -10%, rgba(165, 134, 255, .14), transparent 60%),
+        radial-gradient(700px 500px at 100% 10%, rgba(240, 139, 174, .08), transparent 60%);
+    }
+
+    html[data-surface="bauhaus"] {
+      --bg: #F6F4EE;
+      --surface: #FFFFFF;
+      --surface-subtle: #EBE7DD;
+      --line: #1E1E1E;
+      --line-subtle: #CFC9BC;
+      --ink: #1A1A1A;
+      --ink-secondary: #5A5750;
+      --ink-muted: #6B675F;
+      --seg-track: #FFFFFF;
+      --pulse-hover: rgba(26, 26, 26, .05);
+      --accent: #1E56A0;
+      --pulse-accent-ink: #FFFFFF;
+      --pulse-gold: #E8B931;
+      --pulse-ring: #D93829;
+      --seg-tools: #1E56A0;
+      --seg-system: #E8B931;
+      --seg-thinking: #D93829;
+      --seg-messages: #1A1A1A;
+      --seg-rules: #A8A297;
+      --good: #1E56A0;
+      --warn: #E8B931;
+      --danger: #D93829;
+      --pulse-r: 0px;
+      --pulse-r-ctl: 0px;
+      --pulse-r-tag: 0px;
+      --pulse-bw: 2px;
+      --pulse-shadow: 4px 4px 0 #1E1E1E;
+      --pulse-sel-bg: #1E1E1E;
+      --pulse-sel-ink: #FFFFFF;
+      --pulse-tag-bg: #F3E3A0;
+      --pulse-tag-ink: #1A1A1A;
+      --pulse-tag-line: #1E1E1E;
+      --pulse-font: "Franklin Gothic Book", "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+      --pulse-band-h: 5px;
+      --pulse-band: linear-gradient(90deg, #D93829 0 26%, #E8B931 26% 48%, #1E56A0 48% 100%);
+      --pulse-ambient: radial-gradient(circle, rgba(26, 26, 26, .09) 1px, transparent 1.2px) 0 0 / 22px 22px;
+    }
+
+    html[data-surface="bauhaus"][data-agy-dark="1"] {
+      --bg: #161615;
+      --surface: #1F1F1D;
+      --surface-subtle: #2A2926;
+      --line: #F4F1EA;
+      --line-subtle: #36342F;
+      --ink: #F4F1EA;
+      --ink-secondary: #B9B4A8;
+      --ink-muted: #8C877C;
+      --seg-track: #161615;
+      --pulse-hover: rgba(244, 241, 234, .06);
+      --accent: #5B8FD6;
+      --pulse-accent-ink: #FFFFFF;
+      --pulse-gold: #E8B931;
+      --pulse-ring: #E5533F;
+      --seg-tools: #5B8FD6;
+      --seg-system: #E8B931;
+      --seg-thinking: #E5533F;
+      --seg-messages: #F4F1EA;
+      --seg-rules: #6B675F;
+      --good: #5B8FD6;
+      --warn: #E8B931;
+      --danger: #E5533F;
+      --pulse-shadow: 4px 4px 0 #000000;
+      --pulse-sel-bg: #F4F1EA;
+      --pulse-sel-ink: #161615;
+      --pulse-tag-bg: #2E2816;
+      --pulse-tag-ink: #F4F1EA;
+      --pulse-tag-line: #F4F1EA;
+      --pulse-band: linear-gradient(90deg, #E5533F 0 26%, #E8B931 26% 48%, #5B8FD6 48% 100%);
+      --pulse-ambient: radial-gradient(circle, rgba(244, 241, 234, .08) 1px, transparent 1.2px) 0 0 / 22px 22px;
+    }
+
+    /* Ambient stage & theme-responsive panel styling */
+    body {
+      background-image: var(--pulse-ambient, none);
+      font-family: var(--pulse-font, inherit);
+    }
+    .panel-block {
+      position: relative;
+      border-radius: var(--pulse-r, 14px);
+      border-width: var(--pulse-bw, 1px);
+      box-shadow: var(--pulse-shadow, none);
+    }
+    html[data-surface="bauhaus"] .panel-block::before,
+    html[data-surface="kanagawa"] .panel-block::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: var(--pulse-band-h, 0px);
+      background: var(--pulse-band, none);
+      pointer-events: none;
+      border-top-left-radius: inherit;
+      border-top-right-radius: inherit;
+    }
+    html[data-surface="bauhaus"] .panel-block { padding-top: 18px; }
+    html[data-surface="kanagawa"] .panel-block { overflow: hidden; }
+
+    /* Edgerunners Cyberpunk HUD Panel & Skewed Context/Quota Bars */
+    html[data-surface="edgerunners"] .panel-block {
+      border: 1px solid var(--line);
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px),
+        linear-gradient(180deg, rgba(0, 229, 255, .035), transparent 24%),
+        var(--surface);
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+      padding-top: 17px;
+    }
+    html[data-surface="edgerunners"] .panel-block::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0; height: 3px;
+      background: linear-gradient(90deg, #00E5FF, #F2F400 50%, #FF2FB0);
+      pointer-events: none;
+    }
+    html[data-surface="edgerunners"] .sec-title::before {
+      content: "";
+      display: inline-block;
+      width: 12px; height: 8px;
+      margin-right: 6px;
+      background: repeating-linear-gradient(115deg, var(--accent) 0 2px, transparent 2px 4px);
+    }
+    html[data-surface="edgerunners"] .ctx-primary-num {
+      color: var(--accent);
+      text-shadow: 0 0 14px rgba(242, 244, 0, .42);
+    }
+    html[data-surface="edgerunners"] .seg-bar-track {
+      height: 15px;
+      border-radius: 0;
+      transform: skewX(-24deg);
+      border: 1px solid rgba(255, 255, 255, .20);
+      margin-left: 5px;
+      margin-right: 5px;
+    }
+    html[data-surface="edgerunners"] .seg-piece { border-radius: 0; }
+    html[data-surface="edgerunners"] .vital-item {
+      border-left: 2px solid var(--accent);
+      border-radius: 0;
+      background: linear-gradient(90deg, rgba(242, 244, 0, .06), transparent 72%);
+    }
+    html[data-surface="edgerunners"] .pool-tag {
+      border-radius: 0;
+      background: rgba(242, 244, 0, .12);
+      color: var(--accent);
+      border: 1px solid rgba(242, 244, 0, .45);
+    }
+
+    /* Forecast, Pills, Interactive Quota Pools, Insights & Samples */
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; flex: none;
+      font-size: 10.5px; font-weight: 600; line-height: 1.5; padding: 0 8px;
+      border-radius: var(--pulse-r-tag); border: 1px solid var(--line);
+      color: var(--ink-secondary); background: var(--surface-subtle); white-space: nowrap;
+    }
+    .pill.good {
+      color: var(--good);
+      border-color: color-mix(in srgb, var(--good) 45%, transparent);
+      background: color-mix(in srgb, var(--good) 12%, transparent);
+    }
+    .pill.warn {
+      color: var(--warn);
+      border-color: color-mix(in srgb, var(--warn) 48%, transparent);
+      background: color-mix(in srgb, var(--warn) 12%, transparent);
+    }
+    .pill.bad {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+      background: color-mix(in srgb, var(--danger) 12%, transparent);
+    }
+
+    .forecast {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px;
+      margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line-subtle);
+      font-size: 11.5px; color: var(--ink-secondary); line-height: 1.5;
+    }
+    .forecast .f-lbl {
+      font-size: 10.5px; font-weight: 600; color: var(--ink-muted); letter-spacing: .04em;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .forecast .f-lbl::before { content: "◷"; }
+    html[data-surface="edgerunners"] .forecast .f-lbl::before { content: "»"; color: var(--accent); }
+    html[data-surface="nebula"] .forecast .f-lbl { color: var(--accent); }
+    html[data-surface="nebula"] .forecast .f-lbl::before {
+      content: ""; width: 14px; height: 14px; flex: none; background: currentColor;
+      -webkit-mask: var(--pulse-ico-cat) center / contain no-repeat;
+      mask: var(--pulse-ico-cat) center / contain no-repeat;
+    }
+    .forecast .f-lead b { color: var(--ink); font-weight: 700; }
+    .forecast .f-lead.faint { color: var(--ink-muted); }
+
+    .pool-acc { display: grid; gap: 7px; }
+    .pool-card {
+      border: 1px solid var(--line-subtle);
+      border-radius: min(var(--pulse-r, 14px), 16px);
+      background: var(--surface-subtle);
+      padding: 9px 11px;
+      transition: border-color .16s var(--pulse-ease), background .16s var(--pulse-ease);
+    }
+    .pool-card.is-sel {
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+      background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+    }
+    .pool-tab {
+      display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+      padding: 2px 0; border: 0; background: transparent; color: var(--ink);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .pool-tab-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pool-tab-cur {
+      font-size: 10px; font-weight: 600; color: var(--accent);
+      border: 1px dashed color-mix(in srgb, var(--accent) 50%, transparent);
+      padding: 0 6px; border-radius: var(--pulse-r-tag);
+    }
+    .pool-tab-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
+    .pool-tab-dot.warn { background: var(--warn); }
+    .pool-tab-dot.danger { background: var(--danger); }
+    .pool-tab-dot.muted { background: var(--seg-track); }
+    .pool-tab-chev { font-size: 11px; color: var(--ink-muted); transition: transform .2s var(--pulse-ease); }
+    .pool-card.is-sel .pool-tab-chev { transform: rotate(90deg); color: var(--accent); }
+
+    .pcell-rows { display: grid; gap: 7px; margin-top: 8px; }
+    .pcell-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+    .pcell-l { font-size: 11px; color: var(--ink-muted); }
+    .pcell-s { font-size: 10.5px; color: var(--ink-secondary); text-align: right; white-space: nowrap; }
+    .pcell { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pcell-v { font-size: 13px; font-weight: 700; min-width: 38px; color: var(--lvl, var(--ink)); }
+    .pcell[data-level="good"] { --lvl: var(--good); }
+    .pcell[data-level="warn"] { --lvl: var(--warn); }
+    .pcell[data-level="danger"] { --lvl: var(--danger); }
+    .pcell[data-level="muted"] { --lvl: var(--ink-muted); }
+    .pcell-bar {
+      position: relative; flex: 1; height: 8px; border-radius: 999px;
+      background: var(--seg-track); overflow: hidden;
+    }
+    .pcell-bar i {
+      display: block; height: 100%; border-radius: inherit;
+      background: var(--lvl, var(--good)); transition: width .45s var(--pulse-ease);
+    }
+
+    /* Nebula fish-cracker capsule quota bar */
+    html[data-surface="nebula"] .pcell-bar { height: 11px; }
+    html[data-surface="nebula"] .pcell-bar::before {
+      content: ""; position: absolute; left: 6px; top: 50%; width: 12px; height: 5px;
+      margin-top: -2.5px; z-index: 2; background: #fff; opacity: .72;
+      clip-path: polygon(0 50%, 18% 0, 62% 0, 78% 50%, 62% 100%, 18% 100%);
+      pointer-events: none;
+    }
+    html[data-surface="nebula"] .pool-tag::before {
+      content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 4px;
+      background: currentColor; opacity: .82; vertical-align: -1px;
+      -webkit-mask: var(--pulse-ico-paw) center / contain no-repeat;
+      mask: var(--pulse-ico-paw) center / contain no-repeat;
+    }
+
+    /* Edgerunners skewed radar cells for quota */
+    .hud-bar {
+      flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px;
+      height: 10px; transform: skewX(-24deg); margin: 0 3px;
+    }
+    .hud-bar i { background: rgba(255, 255, 255, .10); transition: background-color .3s, box-shadow .3s; }
+    .hud-bar i.on { background: var(--lvl, var(--good)); box-shadow: 0 0 8px var(--lvl, var(--good)); }
+
+    .pool-insights {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+      margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--line-subtle);
+    }
+    .ins-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px;
+      margin-top: 10px;
+    }
+    .ins {
+      display: block; padding: 7px 8px; border-radius: var(--pulse-r-ctl);
+      background: var(--surface-subtle); min-width: 0;
+    }
+    .pool-insights .ins { padding: 0; background: transparent; border-radius: 0; }
+    .ins-l { display: block; font-size: 10px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ins-v { display: block; font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ins-s { display: block; font-size: 9.5px; color: var(--ink-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    html[data-surface="edgerunners"] .ins-grid .ins {
+      border-left: 2px solid var(--pulse-gold); border-radius: 0;
+      background: linear-gradient(90deg, rgba(0, 229, 255, .07), transparent 76%);
+    }
+
+    .samples-wrap { margin-top: 8px; }
+    .samples-wrap summary {
+      font-size: 11px; color: var(--ink-muted); cursor: pointer; user-select: none;
+    }
+    .samples { list-style: none; margin-top: 7px; display: grid; gap: 5px; padding: 0; }
+    .samples li {
+      display: grid; grid-template-columns: minmax(0, 1fr) 74px 38px;
+      align-items: center; gap: 8px; font-size: 10.5px; color: var(--ink-secondary);
+    }
+    .smp-bar { height: 5px; border-radius: 999px; background: var(--seg-track); overflow: hidden; }
+    .smp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--seg-tools); opacity: .85; }
+    .smp-t { text-align: right; color: var(--ink-muted); }
+    .samples b { text-align: right; color: var(--ink); }
+
+    /* =====================================================================
+       NEBULA LIVELY CAT HALO (Redesigned supple bezier ears + twitch motion)
+       ===================================================================== */
+    .nebula-halo-wrap {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 6px 0 10px;
+    }
+    html[data-surface="nebula"] .nebula-halo-wrap.active { display: flex; }
+    html[data-surface="nebula"] .ctx-standard-meter.hide-for-halo { display: none; }
+
+    .halo {
+      position: relative;
+      width: 176px; height: 176px;
+      flex: none;
+      overflow: visible;
+    }
+    .halo svg {
+      width: 100%; height: 100%;
+      overflow: visible;
+      display: block;
+    }
+    .halo .h-track {
+      fill: none; stroke: var(--seg-track); stroke-width: 11.5;
+    }
+    .halo .arc {
+      fill: none; stroke-width: 11.5; stroke-linecap: round;
+      transition: stroke-dasharray .55s var(--pulse-ease), stroke-dashoffset .55s var(--pulse-ease), opacity .2s, filter .2s;
+      cursor: pointer;
+    }
+    .halo .arc.seg-tools { stroke: var(--seg-tools); }
+    .halo .arc.seg-system { stroke: var(--seg-system); }
+    .halo .arc.seg-thinking { stroke: var(--seg-thinking); }
+    .halo .arc.seg-messages { stroke: var(--seg-messages); }
+    .halo .arc.seg-rules { stroke: var(--seg-rules); }
+    .halo.has-hover .arc:not(.is-active) { opacity: .34; }
+    .halo .arc.is-active { filter: brightness(1.14) drop-shadow(0 0 6px currentColor); }
+
+    /* Supple curved ears with inner gradient, fluffy tufts & alert ear-twitch */
+    .cat-ear {
+      transition: transform .42s cubic-bezier(.3, 1.65, .5, 1);
+    }
+    .cat-ear.l {
+      transform-origin: 48px 34px;
+    }
+    .cat-ear.r {
+      transform-origin: 112px 34px;
+      animation: catEarTwitch 6.4s ease-in-out infinite;
+    }
+    .halo:hover .cat-ear.l { transform: rotate(-6deg) translateY(-1px); }
+    .halo:hover .cat-ear.r { animation: none; transform: rotate(7deg) translateY(-1px); }
+
+    .cat-ear .ear-outer {
+      fill: var(--pulse-ear);
+      stroke: var(--pulse-ear-hi);
+      stroke-width: 1.2;
+      stroke-linejoin: round;
+      transition: fill .35s, stroke .35s;
+    }
+    .cat-ear .ear-in {
+      fill: url(#nebulaEarGrad);
+      opacity: .96;
+    }
+    .cat-ear .ear-tuft {
+      fill: none;
+      stroke: var(--pulse-ear-tuft);
+      stroke-width: 1.45;
+      stroke-linecap: round;
+      opacity: .85;
+    }
+    .halo[data-level="warn"] { --pulse-ear: var(--warn); --pulse-ear-hi: color-mix(in srgb, var(--warn) 70%, #fff); }
+    .halo[data-level="warn"] .cat-ear.l { transform: rotate(-28deg); }
+    .halo[data-level="danger"] { --pulse-ear: var(--danger); --pulse-ear-hi: color-mix(in srgb, var(--danger) 75%, #fff); }
+    .halo[data-level="danger"] .cat-ear.l { transform: rotate(-44deg); }
+    .halo[data-level="danger"] .cat-ear.r { animation: none; transform: rotate(44deg); }
+
+    .cat-tail {
+      fill: none; stroke: var(--pulse-ear); stroke-width: 7.5; stroke-linecap: round;
+      transform-origin: 126px 128px;
+      animation: catTailWag 4.6s ease-in-out infinite;
+      transition: stroke .35s;
+    }
+    .halo[data-level="danger"] .cat-tail { animation: none; transform: rotate(-14deg) scale(1.06); }
+
+    .cat-eye-grp {
+      transform-box: fill-box; transform-origin: 50% 50%;
+      animation: catBlink 5.2s infinite;
+    }
+    .cat-eye-grp.r { animation-delay: .07s; }
+    .cat-eye { fill: #2D2347; }
+    html[data-surface="nebula"][data-agy-dark="1"] .cat-eye {
+      fill: #151029;
+      stroke: #C8B6FF;
+      stroke-width: 1.3;
+    }
+    .cat-eye-glint { fill: #ffffff; opacity: .96; }
+    .halo[data-level="danger"] .cat-eye-grp { animation: none; transform: scaleY(.45); }
+    .cat-nose { fill: var(--pulse-nose); }
+    .cat-mouth { fill: none; stroke: var(--pulse-nose); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .cat-whisk { fill: none; stroke: var(--pulse-whisker); stroke-width: 1.3; stroke-linecap: round; }
+    .cat-spark { fill: var(--pulse-gold); opacity: .75; animation: catSparkle 3.4s ease-in-out infinite; }
+
+    @keyframes catEarTwitch {
+      0%, 84%, 100% { transform: rotate(0deg); }
+      87% { transform: rotate(10deg) translateY(-1px); }
+      90% { transform: rotate(-3deg); }
+      93% { transform: rotate(5deg); }
+      96% { transform: rotate(0deg); }
+    }
+    @keyframes catTailWag {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(6deg); }
+    }
+    @keyframes catBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(.12); }
+    }
+    @keyframes catSparkle {
+      0%, 100% { opacity: .35; transform: scale(.88); }
+      50% { opacity: .95; transform: scale(1.12); }
+    }
+
+    .halo-c {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding-top: 36px; pointer-events: none; text-align: center;
+    }
+    .halo-c .halo-num {
+      font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.1;
+    }
+    .halo-c .halo-num small {
+      font-size: 10.5px; font-weight: 500; color: var(--ink-muted); margin-left: 2px;
+    }
+    .halo-c .halo-rem {
+      margin-top: 4px; padding: 1px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 600;
+      background: var(--surface-subtle); color: var(--ink-secondary);
+    }
+    .halo[data-level="warn"] .halo-rem {
+      color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent);
+    }
+    .halo[data-level="danger"] .halo-rem {
+      color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="session-picker">
+      <span class="live-dot" id="liveDot" title="本地实时遥测已连接"></span>
+      <select class="conv-select" id="convSelect" aria-label="选择监控会话">
+        <option value="auto">自动跟随活跃对话</option>
+      </select>
+    </div>
+    <div class="top-actions">
+      <div class="seg-tabs" id="segTabs" data-tab="live" role="tablist">
+        <span class="seg-slider"></span>
+        <button type="button" class="seg-tab active" data-tab="live" role="tab">实时</button>
+        <button type="button" class="seg-tab" data-tab="trend" role="tab">7日</button>
+      </div>
+      <button type="button" class="icon-btn" id="refreshBtn" title="刷新模型配额与会话数据">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- TAB 1: LIVE INSPECTOR -->
+    <div id="tabLive" style="display:flex;flex-direction:column;gap:11px;">
+      <!-- Section A: Context Window -->
+      <section class="panel-block">
+        <div class="sec-head">
+          <h2 class="sec-title">
+            上下文窗口
+            <span id="activeModelBadge" class="pool-tag">Gemini</span>
+          </h2>
+          <div class="sec-meta" style="display:none">
+            <button type="button" class="cap-pill" id="capModeBtn" title="点击在「自动压缩阈值 524K」与「模型物理上限 1M」之间切换">
+              压缩阈值 524K
+            </button>
+          </div>
+        </div>
+
+        <div class="session-title-bar">
+          <span class="session-title-text" id="sessionTitleMeta">当前会话：--</span>
+          <span class="lock-chip hidden" id="pinBadge">已锁定</span>
+        </div>
+
+        <div class="nebula-halo-wrap" id="nebulaHaloHost"></div>
+
+        <div class="ctx-standard-meter" id="ctxStandardMeter">
+          <div class="ctx-headline">
+            <div class="ctx-primary-num" id="ctxMainNum">
+              -- <small>/ 524K</small>
+            </div>
+            <div class="ctx-rem-badge" id="ctxRemBadge">剩余 --%</div>
+          </div>
+
+          <div class="seg-bar-track" id="segBarTrack"></div>
+        </div>
+        <div class="legend-list" id="legendList"></div>
+
+        <div class="vital-strip">
+          <div class="vital-item">
+            <span class="vital-label">生成速率</span>
+            <span class="vital-num" id="vitalSpeed">-- tok/s</span>
+            <span class="vital-sub" id="vitalSpeedSub">均速 --</span>
+          </div>
+          <div class="vital-item">
+            <span class="vital-label">缓存命中 (总 / 新)</span>
+            <span class="vital-num" id="vitalCache">--% / --%</span>
+            <span class="vital-sub" id="vitalCacheRead">缓存读取 --</span>
+          </div>
+          <div class="vital-item">
+            <span class="vital-label">累计 / 当前 Token</span>
+            <span class="vital-num" id="vitalCum">--</span>
+            <span class="vital-sub" id="vitalCurTok">当前 --</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section B: Quota Pools -->
+      <section class="panel-block">
+        <div class="sec-head">
+          <h2 class="sec-title">模型配额池</h2>
+          <span class="reset-chip" id="quotaStatusMeta" style="display:none"></span>
+        </div>
+        <div class="quota-list" id="quotaList">
+          <div class="quota-empty">正在读取配额池状态…</div>
+        </div>
+      </section>
+
+      <!-- Section C: Recent Steps -->
+      <section class="panel-block">
+        <div class="sec-head">
+          <h2 class="sec-title">最近推理步骤</h2>
+          <span class="reset-chip" id="turnsMeta">- 轮 · - 步</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>步序 / 模型</th>
+                <th>上下文</th>
+                <th>输出</th>
+                <th>缓存</th>
+                <th>速率</th>
+              </tr>
+            </thead>
+            <tbody id="stepsTbody">
+              <tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:12px 0;">暂无步骤记录</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: 7-DAY TREND -->
+    <div id="tabTrend" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
+      <section class="panel-block">
+        <div class="sec-head">
+          <h2 class="sec-title">近 7 日 Token 脉络</h2>
+          <span class="reset-chip" id="trendTotalMeta">总计 --</span>
+        </div>
+        <div class="chart-box">
+          <div class="bars-grid" id="barsGrid"></div>
+          <div id="barLabels" style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;"></div>
+        </div>
+        <div class="vital-strip" style="margin-top:12px;">
+          <div class="vital-item">
+            <span class="vital-label">7 日总吞吐</span>
+            <span class="vital-num" id="t7Total">--</span>
+          </div>
+          <div class="vital-item">
+            <span class="vital-label">7 日总输出</span>
+            <span class="vital-num" id="t7Out">--</span>
+          </div>
+          <div class="vital-item">
+            <span class="vital-label">平均缓存复用</span>
+            <span class="vital-num" id="t7Cache">--%</span>
+          </div>
+        </div>
+        <div class="ins-grid" id="trendInsights"></div>
+      </section>
+
+      <section class="panel-block">
+        <div class="sec-head">
+          <h2 class="sec-title">模型消耗构成</h2>
+          <span class="reset-chip">近 7 日占比</span>
+        </div>
+        <div class="rank-list" id="modelRankList"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    // Bundled quota estimator keeps panel startup self-contained.
+// pulse-depletion.js · 额度续航预估
+// 由 pulse-redesign/v4/index.html 机械抽取，无外部依赖，浏览器与 Node 均可直接 import。
+//
+// 用法：
+//   import { estimateDepletion } from './pulse-depletion.js';
+//   const est = estimateDepletion({ remainingPct, resetInSec, samples, livePctPerHr, now });
+//
+// 输入：
+//   remainingPct   额度窗口当前剩余百分比（0–100）
+//   resetInSec     距重置还有多少秒（没有重置时间传 null）
+//   samples        历史采样点 [{ t: 毫秒时间戳, r: 当时的剩余百分比 }]，顺序任意，可为空
+//   livePctPerHr   当前实时消耗速率（%/小时），没有传 undefined
+//   now            当前时间戳（毫秒），省略取 Date.now()
+//
+// 输出（拿不到时为 null / 0，不会抛错）：
+//   sampleN        参与拟合的有效采样点数
+//   slopePctPerHr  每小时变化量，负数表示在消耗
+//   confidence     趋势可信度 0–1
+//   depletion      按趋势推算，距耗尽还有多少毫秒
+//   resetAt        重置时刻（时间戳）
+//   resetBound     true 表示按当前节奏在重置前用不完
+//   needPctPerHr   要撑到重置，每小时最多能消耗多少
+//   verdict        'over' 重置前见底 | 'ok' / 'onpace' 节奏安全 | 'under' 余量富足 | 'flat' 数据不足
+
+const HOUR = 3600e3;
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+function estimateDepletion({ remainingPct, resetInSec, samples, livePctPerHr, now }) {
+  const at = Number.isFinite(now) ? now : Date.now();
+  const out = { slopePctPerHr: null, needPctPerHr: null, depletion: null, resetAt: null, resetBound: false, confidence: 0, verdict: 'flat', sampleN: 0 };
+  if (!Number.isFinite(remainingPct)) return out;
+
+  // 取最早与最晚的采样时刻；只接受「时间戳 > 0 且剩余值有限」的样本
+  const total = (samples || []).length;
+  let minT = Infinity, maxT = -Infinity;
+  for (let i = 0; i < total; i++) {
+    const s = samples[i]; if (!s) continue;
+    const t = Number(s.t), r = Number(s.r);
+    if (!(Number.isFinite(t) && t > 0 && Number.isFinite(r))) continue;
+    if (t < minT) minT = t;
+    if (t > maxT) maxT = t;
+  }
+  // 换算成「距最早样本的小时数」并按时间升序插入（没有有效样本时跳过拟合）
+  const xs = [], ys = [];
+  if (Number.isFinite(minT)) {
+    for (let i = 0; i < total; i++) {
+      const s = samples[i]; if (!s) continue;
+      const t = Number(s.t), r = Number(s.r);
+      if (!(Number.isFinite(t) && t > 0 && Number.isFinite(r))) continue;
+      const x = (t - minT) / HOUR;
+      let k = xs.length;
+      for (let j = 0; j < xs.length; j++) { if (xs[j] > x) { k = j; break; } }
+      xs.splice(k, 0, x);
+      ys.splice(k, 0, r);
+    }
+  }
+  const n = xs.length;
+  out.sampleN = n;
+  let slope = null;
+  if (n >= 2) {
+    // 最小二乘拟合剩余百分比对时间的斜率
+    let sx = 0, sy = 0;
+    for (let i = 0; i < n; i++) { sx += xs[i]; sy += ys[i]; }
+    const mx = sx / n, my = sy / n;
+    let num = 0, den = 0;
+    for (let i = 0; i < n; i++) { const q = xs[i] - mx; num += q * (ys[i] - my); den += q * q; }
+    if (den > 0) {
+      slope = num / den;
+      // 样本越多、时间跨度越宽越可信
+      out.confidence = (n >= 4 ? 1 : n === 3 ? 0.7 : 0.4) * (1 - 0.5 / (1 + den));
+      // 按趋势外推到「现在」，与实际读数偏差越大越不可信
+      const ysPred = my + slope * ((at - minT) / HOUR - mx);
+      out.confidence *= clamp01(1 - Math.abs(ysPred - remainingPct) / 25);
+      if (Math.abs(slope) < 0.05) slope = 0;
+    }
+  }
+  out.slopePctPerHr = slope;
+  out.resetAt = Number.isFinite(resetInSec) ? at + resetInSec * 1000 : null;
+  if (Number.isFinite(resetInSec) && resetInSec > 0) out.needPctPerHr = remainingPct / (resetInSec / 3600);
+  if (slope != null && slope < -0.01) {
+    out.depletion = remainingPct / -slope * HOUR;
+    if (out.resetAt && at + out.depletion > out.resetAt) out.resetBound = true;
+  }
+  // 有实时速率就以实时速率为准，否则用历史趋势
+  if (Number.isFinite(livePctPerHr) && livePctPerHr > 0.02) {
+    out.verdict = livePctPerHr > (out.needPctPerHr || Infinity) * 1.15 ? 'over' : 'ok';
+  } else if (slope != null && Number.isFinite(out.needPctPerHr)) {
+    const tr = -slope;
+    out.verdict = tr > out.needPctPerHr * 1.15 ? 'over' : tr < out.needPctPerHr * 0.85 ? 'under' : 'onpace';
+  }
+  return out;
+}
+
+    const SEG_COLORS = {
+      tools: "var(--seg-tools)",
+      messages: "var(--seg-messages)",
+      system: "var(--seg-system)",
+      rules: "var(--seg-rules)",
+      thinking: "var(--seg-thinking)"
+    };
+
+    const SURFACES = ["google", "claude", "nebula", "everforest", "kanagawa", "bauhaus", "edgerunners", "dark"];
+    const HALO_C = 402.12;
+    const HALO_GAP = 3;
+    let selectedPoolKey = "";
+    const RESERVED_CONV_IDS = new Set(["auto", "blank", "__blank__", "none", "null", "undefined", "invalid"]);
+    const CONV_ID_RX = /^[a-z0-9][a-z0-9_-]{3,127}$/i;
+
+    const convSelect = document.getElementById("convSelect");
+    const capModeBtn = document.getElementById("capModeBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const liveDot = document.getElementById("liveDot");
+    const segTabs = document.getElementById("segTabs");
+    const sessionTitleMeta = document.getElementById("sessionTitleMeta");
+    const pinBadge = document.getElementById("pinBadge");
+
+    const initParams = new URLSearchParams(location.search);
+    const pulseAccess = initParams.get('access');
+    function pulseUrl(path) {
+      const url = new URL(path, location.origin);
+      url.searchParams.set('access', pulseAccess);
+      return url.href;
+    }
+    const cleanUrl = new URL(location.href);
+    cleanUrl.searchParams.delete('access');
+    try { history.replaceState(null, '', cleanUrl); } catch {}
+    const isEmbedded = initParams.get("embedded") === "1" || window.parent !== window;
+
+    let latestData = null;
+    let es = null;
+    let streamActive = true;
+    let hasPlayedEntrance = false;
+    let entranceRafId = 0;
+    let hoveredSegKey = null;
+
+    let selectionMode = "follow"; // "follow" | "pinned"
+    let pinnedConvId = "";
+    let hostTarget = { mode: "unknown", convId: null, seq: 0 };
+    let activeStreamSeq = 0;
+    let activeGeneration = 0;
+    let lastRequestedConv = "";
+    let renderedConvKey = "";
+
+    function isValidConvId(raw) {
+      if (typeof raw !== "string") return false;
+      const s = raw.trim();
+      if (!s || s.length < 4 || s.length > 128) return false;
+      if (RESERVED_CONV_IDS.has(s.toLowerCase())) return false;
+      if (s.includes("..") || s.includes("/") || s.includes("\\")) return false;
+      return CONV_ID_RX.test(s);
+    }
+
+    function normalizeHostTarget(rawMode, rawConvId) {
+      const m = String(rawMode || "").trim().toLowerCase();
+      if (m === "blank" || m === "__blank__" || m === "none") {
+        return { mode: "blank", convId: null };
+      }
+      if (m === "explicit") {
+        if (isValidConvId(rawConvId)) {
+          return { mode: "explicit", convId: rawConvId.trim() };
+        }
+        return null;
+      }
+      if (m === "unknown" || m === "auto" || !m) {
+        return { mode: "unknown", convId: null };
+      }
+      return null;
+    }
+
+    function isTrustedHostOrigin(origin, source) {
+      if (window.parent === window || source !== window.parent) return false;
+      const o = String(origin || "");
+      if (!o) return false;
+      if (o === location.origin) return true;
+      if (o === "null") return true; // Electron file:// host posting to loopback iframe
+      if (/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/i.test(o)) return true;
+      if (/^(file|app|antigravity|vscode-file|vscode-webview):\/\//i.test(o)) return true;
+      return false;
+    }
+
+    function getEffectiveConvQuery() {
+      if (selectionMode === "pinned" && isValidConvId(pinnedConvId)) {
+        return pinnedConvId;
+      }
+      if (hostTarget.mode === "explicit" && isValidConvId(hostTarget.convId)) {
+        return hostTarget.convId;
+      }
+      if (hostTarget.mode === "blank") {
+        return "blank";
+      }
+      return "auto";
+    }
+
+    function prefersReducedMotion() {
+      return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function currentSurface() {
+      return document.documentElement.getAttribute("data-surface") || "google";
+    }
+
+    function applySurface(mode, darkOverride) {
+      const sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const raw = String(mode || "").trim().toLowerCase();
+      const resolved = SURFACES.includes(raw) ? raw : (sysDark ? "dark" : "google");
+      document.documentElement.setAttribute("data-surface", resolved);
+
+      let isDark = false;
+      if (resolved === "edgerunners" || resolved === "dark") {
+        isDark = true;
+      } else if (typeof darkOverride === "boolean") {
+        isDark = darkOverride;
+      } else if (darkOverride === "1" || darkOverride === "true") {
+        isDark = true;
+      } else if (darkOverride === "0" || darkOverride === "false") {
+        isDark = false;
+      } else if (["google", "nebula", "kanagawa", "bauhaus"].includes(resolved)) {
+        isDark = sysDark;
+      }
+
+      if (isDark) document.documentElement.setAttribute("data-agy-dark", "1");
+      else document.documentElement.removeAttribute("data-agy-dark");
+
+      if (latestData) {
+        renderContextAndSteps(latestData);
+        renderQuotaSection(latestData.quota, latestData.metrics);
+      }
+    }
+
+    applySurface(initParams.get("theme"), initParams.get("dark"));
+
+    // Initialize optional hostConv / conv URL query parameters
+    (function initSelectionFromUrl() {
+      const urlConv = initParams.get("conv");
+      const urlHostConv = initParams.get("hostConv");
+      if (urlHostConv) {
+        const low = urlHostConv.trim().toLowerCase();
+        if (low === "blank" || low === "__blank__" || low === "none") {
+          hostTarget = { mode: "blank", convId: null, seq: 0 };
+        } else if (isValidConvId(urlHostConv)) {
+          hostTarget = { mode: "explicit", convId: urlHostConv.trim(), seq: 0 };
+        }
+      }
+      if (urlConv && isValidConvId(urlConv)) {
+        selectionMode = "pinned";
+        pinnedConvId = urlConv.trim();
+      }
+    })();
+
+    // Animated sliding tab switching
+    document.querySelectorAll(".seg-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextTab = btn.dataset.tab || "live";
+        segTabs.setAttribute("data-tab", nextTab);
+        document.querySelectorAll(".seg-tab").forEach((b) => b.classList.toggle("active", b === btn));
+        const isLive = nextTab === "live";
+        document.getElementById("tabLive").classList.toggle("hidden", !isLive);
+        document.getElementById("tabTrend").classList.toggle("hidden", isLive);
+      });
+    });
+
+    function fmtTok(n) {
+      const v = Number(n || 0);
+      if (v >= 1000000) return (v / 1000000).toFixed(v >= 10000000 ? 1 : 2).replace(/\.00$/, "") + "M";
+      if (v >= 1000) return (v / 1000).toFixed(v >= 100000 ? 0 : 1).replace(/\.0$/, "") + "K";
+      return String(v);
+    }
+
+    function fmtDurationSec(sec) {
+      if (sec === null || sec === undefined || sec < 0) return "";
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.max(1, Math.floor((sec % 3600) / 60));
+      if (d > 0) return `${d}天${h}小时后重置`;
+      if (h > 0) return `${h}小时${m}分后重置`;
+      return `${m}分钟后重置`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function cancelEntranceAnimation() {
+      if (entranceRafId) {
+        try { cancelAnimationFrame(entranceRafId); } catch {}
+        entranceRafId = 0;
+      }
+    }
+
+    function quotaLevelClass(remaining) {
+      if (!Number.isFinite(remaining)) return "muted";
+      if (remaining > 50) return "good";
+      if (remaining >= 20) return "warn";
+      return "danger";
+    }
+
+    function fmtDepletionMs(ms) {
+      if (!Number.isFinite(ms) || ms <= 0) return "--";
+      const hrs = ms / 3600000;
+      if (hrs >= 48) return `${(hrs / 24).toFixed(1)} 天`;
+      if (hrs >= 1) return `${hrs.toFixed(1)} 小时`;
+      return `${Math.max(1, Math.round(hrs * 60))} 分钟`;
+    }
+
+    function fmtSampleAge(ts) {
+      const diffMin = Math.max(0, Math.round((Date.now() - Number(ts || 0)) / 60000));
+      if (diffMin < 1) return "刚刚";
+      if (diffMin < 60) return `${diffMin}分钟前`;
+      const hrs = diffMin / 60;
+      if (hrs < 24) return `${hrs.toFixed(1)}小时前`;
+      return `${(hrs / 24).toFixed(1)}天前`;
+    }
+
+    function renderPoolProgress(remaining, lvl) {
+      const pct = Math.max(0, Math.min(100, Number(remaining || 0)));
+      if (currentSurface() === "edgerunners") {
+        const lit = Math.round(pct / 10);
+        let cells = "";
+        for (let i = 0; i < 10; i++) {
+          cells += `<i class="${i < lit ? "on" : ""}"></i>`;
+        }
+        return `<div class="hud-bar">${cells}</div>`;
+      }
+      return `<div class="pcell-bar"><i style="width:${pct.toFixed(1)}%"></i></div>`;
+    }
+
+    function quotaPoolRow(label, bucket) {
+      const remaining = bucket?.remainingPct;
+      const hasValue = Number.isFinite(remaining);
+      const reset = bucket?.resetInSec
+        ? fmtDurationSec(bucket.resetInSec)
+        : (hasValue && remaining >= 100 ? "满额就绪" : "");
+      const lvl = quotaLevelClass(remaining);
+      const statusText = hasValue ? `${remaining}%` : (bucket?.disabled ? "停用" : "--");
+      return `<div class="pcell-row">
+        <span class="pcell-l">${label}</span>
+        <div class="pcell" data-level="${lvl}">
+          <span class="pcell-v">${statusText}</span>
+          ${hasValue ? renderPoolProgress(remaining, lvl) : `<span style="font-size:11px;color:var(--ink-muted);">${bucket?.disabled ? "暂不可用" : "宿主未提供"}</span>`}
+        </div>
+        <span class="pcell-s">${escapeHtml(reset || (hasValue ? "" : "--"))}</span>
+      </div>`;
+    }
+
+    function buildForecastHTML(pool, samples) {
+      const win = pool.windowWeekly && Number.isFinite(pool.windowWeekly.remainingPct)
+        ? pool.windowWeekly
+        : (pool.window5h && Number.isFinite(pool.window5h.remainingPct) ? pool.window5h : null);
+      if (!win) return "";
+
+      const est = estimateDepletion({
+        remainingPct: win.remainingPct,
+        resetInSec: win.resetInSec,
+        samples: samples || []
+      });
+
+      const needStr = Number.isFinite(est.needPctPerHr) ? `${est.needPctPerHr.toFixed(2)}%/时` : "--";
+      let leadHtml = "";
+      let pillHtml = "";
+
+      if (est.sampleN < 2 || est.verdict === "flat") {
+        leadHtml = Number.isFinite(est.needPctPerHr)
+          ? `<span class="f-lead faint">保持 ≤ <b>${needStr}</b> 可撑到重置</span>`
+          : `<span class="f-lead faint">等待积累更多采样点</span>`;
+        pillHtml = `<span class="pill">记录中 (${est.sampleN})</span>`;
+      } else if (est.verdict === "over" && est.depletion && !est.resetBound) {
+        leadHtml = `<span class="f-lead">按当前速度约 <b>${fmtDepletionMs(est.depletion)}</b> 后见底</span>`;
+        pillHtml = `<span class="pill bad">可能提前见底</span>`;
+      } else if (est.verdict === "under" || est.resetBound) {
+        leadHtml = `<span class="f-lead">按当前速度 <b>重置前用不完</b>（安全线 ${needStr}）</span>`;
+        pillHtml = `<span class="pill good">余量富足</span>`;
+      } else {
+        leadHtml = `<span class="f-lead">当前消耗与重置节奏基本匹配（约 ${needStr}）</span>`;
+        pillHtml = `<span class="pill good">节奏安全</span>`;
+      }
+
+      return `<div class="forecast"><span class="f-lbl">续航预估</span>${leadHtml}${pillHtml}</div>`;
+    }
+
+    function renderQuotaSection(quota, metrics) {
+      const container = document.getElementById("quotaList");
+      const metaEl = document.getElementById("quotaStatusMeta");
+      const pools = quota?.pools || [];
+      const samplesByPool = quota?.samplesByPool || {};
+
+      if (quota?.stale && pools.length) {
+        metaEl.textContent = "上次同步 · 条长代表剩余";
+      } else if (pools.length) {
+        metaEl.textContent = (quota.account ? `${quota.account} · ` : "") + "条长代表剩余";
+      } else {
+        metaEl.textContent = "等待同步";
+      }
+
+      if (pools.length === 0) {
+        const activeLabel = metrics?.activeModelLabel || "待就绪";
+        container.innerHTML = `
+          <div class="quota-empty">
+            <div>
+              <div style="font-weight:600;color:var(--ink);margin-bottom:2px;">当前使用：${escapeHtml(activeLabel)}</div>
+              <div style="font-size:11.5px;color:var(--ink-muted);">暂未取得模型额度，可点右上角刷新。</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const activeKey = quota?.activePool?.key || "";
+      if (!selectedPoolKey || !pools.some((p) => p.key === selectedPoolKey)) {
+        selectedPoolKey = activeKey || pools[0].key;
+      }
+
+      container.innerHTML = `<div class="pool-acc">${pools.map((p) => {
+        const isCurrent = p.key === activeKey;
+        const isSel = p.key === selectedPoolKey;
+        const primaryWin = p.windowWeekly && Number.isFinite(p.windowWeekly.remainingPct)
+          ? p.windowWeekly
+          : p.window5h;
+        const dotLvl = quotaLevelClass(primaryWin?.remainingPct);
+        const poolSamples = Array.isArray(samplesByPool[p.key]) ? samplesByPool[p.key] : [];
+        const est = primaryWin && Number.isFinite(primaryWin.remainingPct)
+          ? estimateDepletion({ remainingPct: primaryWin.remainingPct, resetInSec: primaryWin.resetInSec, samples: poolSamples })
+          : null;
+
+        let detailsHtml = "";
+        if (isSel) {
+          const resetShort = primaryWin?.resetInSec ? fmtDurationSec(primaryWin.resetInSec).replace(/后重置$/, "") : "--";
+          const paceStr = est && Number.isFinite(est.needPctPerHr) ? `≤${est.needPctPerHr.toFixed(1)}%/h` : "--";
+          const slopeStr = est && Number.isFinite(est.slopePctPerHr) && est.slopePctPerHr < -0.01
+            ? `${(-est.slopePctPerHr).toFixed(1)}%/h`
+            : "平稳";
+          const recentSamples = poolSamples.slice(-6).reverse();
+          const samplesHtml = recentSamples.length > 0
+            ? `<details class="samples-wrap"><summary>预估依据：最近 ${poolSamples.length} 条真实采样记录</summary>
+                <ul class="samples">${recentSamples.map((s) => `
+                  <li>
+                    <span class="smp-bar"><i style="width:${Math.max(0, Math.min(100, Number(s.r || 0)))}%"></i></span>
+                    <span class="smp-t">${escapeHtml(fmtSampleAge(s.t))}</span>
+                    <b>${Math.round(Number(s.r || 0))}%</b>
+                  </li>`).join("")}
+                </ul>
+              </details>`
+            : "";
+
+          detailsHtml = `
+            <div class="pcell-rows">
+              ${quotaPoolRow("5h 窗口", p.window5h)}
+              ${quotaPoolRow("每周额度", p.windowWeekly)}
+            </div>
+            <div class="pool-insights">
+              <div class="ins"><span class="ins-l">周剩余</span><span class="ins-v">${Number.isFinite(primaryWin?.remainingPct) ? primaryWin.remainingPct + "%" : "--"}</span></div>
+              <div class="ins"><span class="ins-l">距重置</span><span class="ins-v">${escapeHtml(resetShort)}</span></div>
+              <div class="ins"><span class="ins-l">安全节奏</span><span class="ins-v">${paceStr}</span></div>
+              <div class="ins"><span class="ins-l">近期速率</span><span class="ins-v">${slopeStr}</span></div>
+            </div>
+            ${buildForecastHTML(p, poolSamples)}
+            ${samplesHtml}
+          `;
+        }
+
+        return `
+          <div class="pool-card ${isSel ? "is-sel" : ""}">
+            <button type="button" class="pool-tab" data-pool-key="${escapeHtml(p.key)}">
+              <span class="pool-tab-dot ${dotLvl}"></span>
+              <span class="pool-tab-name">${escapeHtml(p.label)}</span>
+              ${isCurrent ? `<span class="pool-tab-cur">当前会话</span>` : ""}
+              <span style="font-size:11.5px;color:var(--ink-secondary);font-weight:700;">${Number.isFinite(primaryWin?.remainingPct) ? primaryWin.remainingPct + "%" : "--"}</span>
+              <span class="pool-tab-chev">›</span>
+            </button>
+            ${detailsHtml}
+          </div>
+        `;
+      }).join("")}</div>`;
+
+      container.querySelectorAll(".pool-tab[data-pool-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedPoolKey = btn.dataset.poolKey || "";
+          renderQuotaSection(quota, metrics);
+        });
+      });
+    }
+
+    function renderNebulaHalo(m) {
+      const host = document.getElementById("nebulaHaloHost");
+      const std = document.getElementById("ctxStandardMeter");
+      if (!host || !std) return;
+
+      const isNebula = currentSurface() === "nebula";
+      host.classList.toggle("active", isNebula && Boolean(m));
+      std.classList.toggle("hide-for-halo", isNebula && Boolean(m));
+      if (!isNebula || !m) {
+        host.innerHTML = "";
+        return;
+      }
+
+      const lv = m.contextPct >= 82 ? "danger" : (m.contextPct >= 60 ? "warn" : "good");
+      const bList = m.breakdown || [];
+      let accPct = 0;
+      const arcs = bList.map((b) => {
+        const w = m.contextLimit > 0 ? (b.tokens / m.contextLimit) * 100 : 0;
+        const len = Math.max(0, (w / 100) * HALO_C - HALO_GAP);
+        const offset = -((accPct / 100) * HALO_C + HALO_GAP / 2);
+        accPct += w;
+        return `<circle class="arc seg-${escapeHtml(b.key)}" data-key="${escapeHtml(b.key)}" cx="80" cy="80" r="64" stroke-dasharray="${len.toFixed(2)} ${(HALO_C - len).toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"><title>${escapeHtml(b.label)} ${fmtTok(b.tokens)}</title></circle>`;
+      }).join("");
+
+      host.innerHTML = `
+        <div class="halo" id="nebulaHalo" data-level="${lv}">
+          <svg viewBox="0 0 160 160" aria-hidden="true">
+            <defs>
+              <linearGradient id="nebulaEarGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--pulse-ear-in-top)"/>
+                <stop offset="100%" stop-color="var(--pulse-ear-in-bot)"/>
+              </linearGradient>
+            </defs>
+            <path class="cat-tail" d="M 131 124 C 154 132 165 108 153 91 C 149 85 151 78 156 75"/>
+            <g transform="rotate(-90 80 80)">
+              <circle class="h-track" cx="80" cy="80" r="64"/>
+              ${arcs}
+            </g>
+            <g class="cat-ears">
+              <g class="cat-ear l">
+                <path class="ear-outer" d="M 24 51 C 18 33 23 13 33 4 C 36 2 39 3 43 6 C 52 13 61 19 69 22 C 54 27 38 37 24 51 Z"/>
+                <path class="ear-in" d="M 32 41 C 29 29 33 18 38 12 C 46 17 53 21 60 24 C 49 28 39 34 32 41 Z"/>
+                <path class="ear-tuft" d="M 35 33 Q 42 29 48 31 M 38 26 Q 44 24 49 25"/>
+              </g>
+              <g class="cat-ear r">
+                <path class="ear-outer" d="M 136 51 C 142 33 137 13 127 4 C 124 2 121 3 117 6 C 108 13 99 19 91 22 C 106 27 122 37 136 51 Z"/>
+                <path class="ear-in" d="M 128 41 C 131 29 127 18 122 12 C 114 17 107 21 100 24 C 111 28 121 34 128 41 Z"/>
+                <path class="ear-tuft" d="M 125 33 Q 118 29 112 31 M 122 26 Q 116 24 111 25"/>
+              </g>
+            </g>
+            <path class="cat-spark" d="M 142 22 L 144 27 L 149 29 L 144 31 L 142 36 L 140 31 L 135 29 L 140 27 Z"/>
+            <g class="cat-facemark">
+              <g class="cat-eye-grp l">
+                <ellipse class="cat-eye" cx="61" cy="59" rx="4.4" ry="5.1"/>
+                <circle class="cat-eye-glint" cx="62.5" cy="57.2" r="1.45"/>
+              </g>
+              <g class="cat-eye-grp r">
+                <ellipse class="cat-eye" cx="99" cy="59" rx="4.4" ry="5.1"/>
+                <circle class="cat-eye-glint" cx="100.5" cy="57.2" r="1.45"/>
+              </g>
+              <path class="cat-nose" d="M 76.5 68.5 Q 80 66.2 83.5 68.5 Q 81.8 72.6 80 73.2 Q 78.2 72.6 76.5 68.5 Z"/>
+              <path class="cat-mouth" d="M 80 73.2 V 75.8 M 73.5 76.8 Q 76.8 80.5 80 75.8 Q 83.2 80.5 86.5 76.8"/>
+              <path class="cat-whisk" d="M 54 69 Q 45 67 36 68 M 54 73.5 Q 45 74.5 37 77 M 106 69 Q 115 67 124 68 M 106 73.5 Q 115 74.5 123 77"/>
+            </g>
+          </svg>
+          <div class="halo-c">
+            <span class="halo-num">${fmtTok(m.latestContextTokens)}<small>/ ${fmtTok(m.contextLimit)}</small></span>
+            <span class="halo-rem">剩余 ${m.remainingPct}%</span>
+          </div>
+        </div>
+      `;
+
+      host.querySelectorAll(".arc[data-key]").forEach((arcEl) => {
+        arcEl.addEventListener("mouseenter", () => applySegHoverState(arcEl.dataset.key));
+        arcEl.addEventListener("mouseleave", () => applySegHoverState(null));
+      });
+    }
+
+    function applySegHoverState(key) {
+      hoveredSegKey = key;
+      const track = document.getElementById("segBarTrack");
+      const legend = document.getElementById("legendList");
+      const halo = document.getElementById("nebulaHalo");
+      if (track) {
+        track.classList.toggle("has-hover", !!key);
+        track.querySelectorAll(".seg-piece").forEach((el) => {
+          el.classList.toggle("is-active", el.dataset.key === key);
+        });
+      }
+      if (halo) {
+        halo.classList.toggle("has-hover", !!key);
+        halo.querySelectorAll(".arc").forEach((el) => {
+          el.classList.toggle("is-active", el.dataset.key === key);
+        });
+      }
+      if (legend) {
+        legend.querySelectorAll(".legend-row").forEach((el) => {
+          el.classList.toggle("is-active", el.dataset.key === key);
+          el.classList.toggle("is-dimmed", !!key && el.dataset.key !== key);
+        });
+      }
+    }
+
+    function animateFirstEntrance(targetCtx, capStr, targetRem, expectedGen) {
+      if (hasPlayedEntrance || prefersReducedMotion()) return;
+      hasPlayedEntrance = true;
+      cancelEntranceAnimation();
+
+      // Staggered segment bar entrance (60ms per segment)
+      const pieces = document.querySelectorAll("#segBarTrack .seg-piece");
+      pieces.forEach((p, idx) => {
+        p.classList.add("enter");
+        setTimeout(() => p.classList.remove("enter"), 35 + idx * 60);
+      });
+
+      // Smooth 520ms cubic-out number count-up on initial drawer open
+      const mainEl = document.getElementById("ctxMainNum");
+      const remEl = document.getElementById("ctxRemBadge");
+      const start = performance.now();
+      const dur = 520;
+      function tick(now) {
+        if (expectedGen !== activeGeneration) {
+          entranceRafId = 0;
+          return;
+        }
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        if (mainEl && Number.isFinite(targetCtx)) {
+          mainEl.innerHTML = `${fmtTok(Math.round(targetCtx * eased))} <small>/ ${capStr}</small>`;
+        }
+        if (remEl && Number.isFinite(targetRem)) {
+          const val = (targetRem * eased).toFixed(targetRem % 1 === 0 ? 0 : 1);
+          remEl.textContent = `剩余 ${val}%`;
+        }
+        if (t < 1) {
+          entranceRafId = requestAnimationFrame(tick);
+        } else {
+          entranceRafId = 0;
+        }
+      }
+      entranceRafId = requestAnimationFrame(tick);
+    }
+
+    function updatePinBadge() {
+      if (!pinBadge) return;
+      pinBadge.classList.toggle("hidden", selectionMode !== "pinned");
+    }
+
+    function clearSessionMetricsUI(stateKind = "waiting", titleText = "", capMode = null) {
+      cancelEntranceAnimation();
+      hoveredSegKey = null;
+      hasPlayedEntrance = false;
+
+      const resolvedCap = capMode || latestData?.settings?.capMode || "compact";
+      const capLabel = resolvedCap === "physical" ? "1M" : "524K";
+      const badgeText = stateKind === "blank"
+        ? "空白对话"
+        : stateKind === "waiting"
+          ? "等待记录"
+          : stateKind === "invalid"
+            ? "会话无效"
+            : "待就绪";
+
+      const headline = stateKind === "blank"
+        ? "当前为空白对话"
+        : stateKind === "waiting"
+          ? (titleText ? `当前会话：${titleText}（等待记录）` : "当前会话：等待首条推理记录")
+          : stateKind === "invalid"
+            ? "当前会话标识无效"
+            : "当前会话：暂无记录";
+
+      const emptyRowMsg = stateKind === "blank"
+        ? "空白对话，发送首条消息后自动开始记录"
+        : stateKind === "waiting"
+          ? "等待该会话产生推理步骤记录…"
+          : "暂无步骤记录";
+
+      document.getElementById("activeModelBadge").textContent = badgeText;
+      if (sessionTitleMeta) {
+        sessionTitleMeta.textContent = headline;
+        sessionTitleMeta.title = headline;
+      }
+      updatePinBadge();
+
+      document.getElementById("ctxMainNum").innerHTML = `-- <small>/ ${capLabel}</small>`;
+      const remEl = document.getElementById("ctxRemBadge");
+      remEl.textContent = "剩余 --%";
+      remEl.className = "ctx-rem-badge";
+
+      const track = document.getElementById("segBarTrack");
+      const legend = document.getElementById("legendList");
+      renderNebulaHalo(null);
+      if (track) {
+        track.classList.remove("has-hover");
+        track.innerHTML = "";
+      }
+      if (legend) legend.innerHTML = "";
+
+      document.getElementById("vitalSpeed").textContent = "-- tok/s";
+      const speedSub = document.getElementById("vitalSpeedSub");
+      if (speedSub) speedSub.textContent = "均速 --";
+
+      document.getElementById("vitalCache").textContent = "--% / --%";
+      const cacheReadEl = document.getElementById("vitalCacheRead");
+      if (cacheReadEl) cacheReadEl.textContent = "缓存读取 --";
+
+      document.getElementById("vitalCum").textContent = "--";
+      const curTokEl = document.getElementById("vitalCurTok");
+      if (curTokEl) curTokEl.textContent = "当前 --";
+
+      document.getElementById("turnsMeta").textContent = "0 轮 · 0 步";
+      document.getElementById("stepsTbody").innerHTML =
+        `<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:12px 0;">${escapeHtml(emptyRowMsg)}</td></tr>`;
+    }
+
+    function renderContextAndSteps(data) {
+      const m = data.metrics;
+      const stateKind = data.conversationState || (m ? "ready" : "empty");
+      const titleDisplay = data.activeTitle || (data.activeConversationId ? data.activeConversationId.slice(0, 8) : "");
+
+      if (!m || stateKind === "blank" || stateKind === "waiting" || stateKind === "invalid") {
+        clearSessionMetricsUI(stateKind, titleDisplay, data.settings?.capMode);
+        return;
+      }
+
+      const convKey = data.activeConversationId || data.requestedConv || "auto";
+      if (convKey !== renderedConvKey) {
+        renderedConvKey = convKey;
+        hasPlayedEntrance = false;
+        cancelEntranceAnimation();
+      }
+
+      document.getElementById("activeModelBadge").textContent = m.activeModelLabel || "Gemini";
+      if (sessionTitleMeta) {
+        const fullTitle = titleDisplay ? `当前会话：${titleDisplay}` : "当前会话：未命名对话";
+        sessionTitleMeta.textContent = fullTitle;
+        sessionTitleMeta.title = fullTitle;
+      }
+      updatePinBadge();
+
+      const isCompact = (data.settings?.capMode || "compact") === "compact";
+      capModeBtn.textContent = isCompact
+        ? `压缩阈值 ${fmtTok(m.compactCap)}`
+        : `物理窗口 ${fmtTok(m.physicalCap)}`;
+      capModeBtn.title = `当前按${isCompact ? "自动压缩阈值" : "底层模型物理窗口"}计算占比（点击切换；物理窗口 ${fmtTok(m.physicalCap)} / 压缩线 ${fmtTok(m.compactCap)}）`;
+
+      const capStr = fmtTok(m.contextLimit);
+      document.getElementById("ctxMainNum").innerHTML =
+        `${fmtTok(m.latestContextTokens)} <small>/ ${capStr}</small>`;
+
+      const remEl = document.getElementById("ctxRemBadge");
+      remEl.textContent = `剩余 ${m.remainingPct}%`;
+      remEl.className = "ctx-rem-badge" + (m.contextPct >= 82 ? " danger" : (m.contextPct >= 60 ? " warn" : ""));
+
+      const track = document.getElementById("segBarTrack");
+      const legend = document.getElementById("legendList");
+      const bList = m.breakdown || [];
+      renderNebulaHalo(m);
+
+      if (bList.length > 0 && m.contextLimit > 0) {
+        track.innerHTML = bList.map((b) => {
+          const widthOfCap = Math.max(0.8, (b.tokens / m.contextLimit) * 100);
+          return `<div class="seg-piece" data-key="${b.key}" style="width:${widthOfCap.toFixed(2)}%;background:${SEG_COLORS[b.key] || "var(--accent)"}" title="${escapeHtml(b.label)}: ${fmtTok(b.tokens)} (${b.pct}%)"></div>`;
+        }).join("");
+
+        legend.innerHTML = bList.map((b) => `
+          <div class="legend-row" data-key="${b.key}">
+            <span class="legend-left">
+              <span class="swatch" style="background:${SEG_COLORS[b.key] || "var(--accent)"}"></span>
+              <span>${escapeHtml(b.label)}</span>
+            </span>
+            <span class="legend-val">
+              <span class="legend-tok">${fmtTok(b.tokens)}</span>
+              <span class="legend-pct">${b.pct}%</span>
+            </span>
+          </div>
+        `).join("");
+
+        // Bidirectional interactive hover highlight between legend rows & bar segments
+        track.querySelectorAll(".seg-piece").forEach((el) => {
+          el.addEventListener("mouseenter", () => applySegHoverState(el.dataset.key));
+          el.addEventListener("mouseleave", () => applySegHoverState(null));
+        });
+        legend.querySelectorAll(".legend-row").forEach((row) => {
+          row.addEventListener("mouseenter", () => applySegHoverState(row.dataset.key));
+          row.addEventListener("mouseleave", () => applySegHoverState(null));
+        });
+        if (hoveredSegKey) applySegHoverState(hoveredSegKey);
+
+        if (!hasPlayedEntrance && m.latestContextTokens > 0) {
+          animateFirstEntrance(m.latestContextTokens, capStr, Number(m.remainingPct), activeGeneration);
+        }
+      } else {
+        track.innerHTML = "";
+        legend.innerHTML = "";
+      }
+
+      const rate = m.latestStepTokPerSec > 0 ? m.latestStepTokPerSec : m.avgTokPerSec;
+      document.getElementById("vitalSpeed").textContent = (rate > 0 ? rate.toFixed(1) : "--") + " tok/s";
+      const speedSub = document.getElementById("vitalSpeedSub");
+      if (speedSub) {
+        speedSub.textContent = m.avgTokPerSec > 0 ? `均速 ${m.avgTokPerSec.toFixed(1)} tok/s` : "均速 --";
+      }
+
+      document.getElementById("vitalCache").textContent = `${Math.round(m.avgCacheHitPct)}% / ${Math.round(m.latestCacheHitPct)}%`;
+      const cacheReadEl = document.getElementById("vitalCacheRead");
+      if (cacheReadEl) {
+        cacheReadEl.textContent = `缓存读取 ${fmtTok(m.totalCacheRead)}（新 ${fmtTok(m.latestCacheTokens)}）`;
+      }
+
+      document.getElementById("vitalCum").textContent = fmtTok(m.cumulativeTokens);
+      const curTokEl = document.getElementById("vitalCurTok");
+      if (curTokEl) {
+        curTokEl.textContent = `当前 ${fmtTok(m.latestContextTokens)}`;
+      }
+
+      document.getElementById("turnsMeta").textContent = `${m.turns} 轮 · ${m.steps} 步`;
+
+      const steps = m.recentSteps || [];
+      const tbody = document.getElementById("stepsTbody");
+      if (steps.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:12px 0;">暂无推理步骤</td></tr>`;
+      } else {
+        tbody.innerHTML = steps.map((s) => `
+          <tr>
+            <td><span class="step-num">#${s.step}</span><span class="mod-tag">${escapeHtml(s.modelShort.replace(/^Gemini\s+/i, ""))}</span></td>
+            <td>${fmtTok(s.contextTokens)}</td>
+            <td>${fmtTok(s.outputTokens)}</td>
+            <td>${Math.round(s.cacheHitPct)}%</td>
+            <td>${s.tokPerSec > 0 ? s.tokPerSec + " t/s" : "-"}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function renderTrend7d(trend) {
+      if (!trend) return;
+      const days = trend.days || [];
+      const maxDay = Math.max(1, ...days.map((d) => d.total));
+      document.getElementById("trendTotalMeta").textContent = `近 7 日共 ${fmtTok(trend.totals?.tokens || 0)}`;
+      document.getElementById("t7Total").textContent = fmtTok(trend.totals?.tokens || 0);
+      document.getElementById("t7Out").textContent = fmtTok(trend.totals?.output || 0);
+      document.getElementById("t7Cache").textContent = (trend.totals?.cacheHitPct ?? 0) + "%";
+
+      const insEl = document.getElementById("trendInsights");
+      if (insEl) {
+        const activeDays = days.filter((d) => d.total > 0);
+        const avgDay = activeDays.length ? Math.round((trend.totals?.tokens || 0) / activeDays.length) : 0;
+        const peakDay = days.reduce((best, d) => (d.total > (best?.total || 0) ? d : best), null);
+        const totalTok = Number(trend.totals?.tokens || 0);
+        const outShare = totalTok > 0 ? ((Number(trend.totals?.output || 0) / totalTok) * 100).toFixed(1) + "%" : "--";
+        insEl.innerHTML = `
+          <div class="ins"><span class="ins-l">活跃日均</span><span class="ins-v">${fmtTok(avgDay)}</span><span class="ins-s">${activeDays.length}/7 天活跃</span></div>
+          <div class="ins"><span class="ins-l">峰值日</span><span class="ins-v">${peakDay && peakDay.total > 0 ? fmtTok(peakDay.total) : "--"}</span><span class="ins-s">${peakDay && peakDay.total > 0 ? escapeHtml(peakDay.label) : "暂无"}</span></div>
+          <div class="ins"><span class="ins-l">缓存复用</span><span class="ins-v">${trend.totals?.cacheHitPct ?? 0}%</span><span class="ins-s">省下重复输入</span></div>
+          <div class="ins"><span class="ins-l">输出占比</span><span class="ins-v">${outShare}</span><span class="ins-s">总输出 ${fmtTok(trend.totals?.output || 0)}</span></div>
+        `;
+      }
+
+      document.getElementById("barsGrid").innerHTML = days.map((d) => {
+        const hPct = d.total > 0 ? Math.max(6, (d.total / maxDay) * 96) : 3;
+        const cPct = d.total > 0 ? (d.cache / d.total) * 100 : 0;
+        const iPct = d.total > 0 ? (d.input / d.total) * 100 : 0;
+        const oPct = Math.max(0, 100 - cPct - iPct);
+        return `
+          <div class="day-col" title="${d.date} · 总计 ${fmtTok(d.total)}（缓存 ${fmtTok(d.cache)} / 新增输入 ${fmtTok(d.input)} / 输出 ${fmtTok(d.output)}）">
+            <span class="day-val-top">${d.total > 0 ? fmtTok(d.total) : ""}</span>
+            <div class="stack-col" style="height:${hPct.toFixed(1)}px">
+              <div class="st-cache" style="height:${cPct.toFixed(1)}%"></div>
+              <div class="st-in" style="height:${iPct.toFixed(1)}%"></div>
+              <div class="st-out" style="height:${oPct.toFixed(1)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("barLabels").innerHTML = days.map((d) =>
+        `<span class="day-lbl">${escapeHtml(d.label)}</span>`
+      ).join("");
+
+      const rankEl = document.getElementById("modelRankList");
+      const models = trend.models || [];
+      rankEl.innerHTML = models.length === 0
+        ? `<div class="quota-empty">近 7 日暂无记录</div>`
+        : models.map((m) => `
+          <div class="rank-row">
+            <div class="rank-head">
+              <span class="rank-name">${escapeHtml(m.label)}</span>
+              <span class="rank-tok">${fmtTok(m.total)} · ${m.sharePct}%</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill accent" style="width:${Math.max(2, m.sharePct)}%"></div>
+            </div>
+          </div>
+        `).join("");
+    }
+
+    function syncConversationSelect(data) {
+      const targetVal = selectionMode === "pinned" && isValidConvId(pinnedConvId) ? pinnedConvId : "auto";
+      let autoLabel = "自动跟随活跃对话";
+      if (selectionMode === "follow") {
+        if (data?.conversationState === "blank" || hostTarget.mode === "blank") {
+          autoLabel = "跟随当前对话（空白对话）";
+        } else if (data?.conversationState === "waiting") {
+          const hint = data.activeTitle || (data.activeConversationId ? data.activeConversationId.slice(0, 8) : "新对话");
+          autoLabel = `跟随当前对话（等待记录 · ${hint.slice(0, 14)}）`;
+        } else {
+          const activeTitle = data?.activeTitle || (data?.activeConversationId ? data.activeConversationId.slice(0, 8) : "当前会话");
+          autoLabel = (isEmbedded ? "跟随当前对话（" : "自动跟随（") + activeTitle.slice(0, 20) + "）";
+        }
+      } else {
+        autoLabel = isEmbedded ? "切回跟随当前对话" : "切回自动跟随活跃对话";
+      }
+
+      const opts = [`<option value="auto">${escapeHtml(autoLabel)}</option>`];
+      const seen = new Set(["auto"]);
+      const list = Array.isArray(data?.conversations) ? data.conversations : [];
+      for (const c of list) {
+        if (!c || !isValidConvId(c.id) || seen.has(c.id)) continue;
+        seen.add(c.id);
+        const lbl = c.title ? c.title.slice(0, 26) : c.id.slice(0, 8);
+        opts.push(`<option value="${escapeHtml(c.id)}">${escapeHtml(lbl)}</option>`);
+      }
+
+      // Preserve older conversations outside the recent 15 list when pinned or followed
+      const extraId = targetVal !== "auto" ? targetVal : (data?.activeConversationId || "");
+      if (isValidConvId(extraId) && !seen.has(extraId)) {
+        seen.add(extraId);
+        const extraTitle = (data?.activeConversationId === extraId && data?.activeTitle)
+          ? data.activeTitle.slice(0, 24)
+          : extraId.slice(0, 10);
+        opts.push(`<option value="${escapeHtml(extraId)}">${escapeHtml(extraTitle)}（较早）</option>`);
+      }
+
+      convSelect.innerHTML = opts.join("");
+      convSelect.value = seen.has(targetVal) ? targetVal : "auto";
+      updatePinBadge();
+    }
+
+    function shouldAcceptPayload(data, expectedConv, expectedGen) {
+      if (!data || typeof data !== "object") return false;
+      if (expectedGen !== activeGeneration) return false;
+      const currentExpected = getEffectiveConvQuery();
+      if (expectedConv !== currentExpected) return false;
+      if (data.requestedConv && data.requestedConv !== currentExpected) return false;
+      if (isValidConvId(currentExpected) && data.activeConversationId && data.activeConversationId !== currentExpected) {
+        return false;
+      }
+      return true;
+    }
+
+    function renderAll(data) {
+      if (!data) return;
+      latestData = data;
+      syncConversationSelect(data);
+      renderContextAndSteps(data);
+      renderQuotaSection(data.quota, data.metrics);
+      renderTrend7d(data.trend7d);
+    }
+
+    function disconnectStream() {
+      if (es) { try { es.close(); } catch {} es = null; }
+      liveDot.classList.add("offline");
+    }
+
+    function connectStream(forceReset = false) {
+      const targetConv = getEffectiveConvQuery();
+      const targetChanged = targetConv !== lastRequestedConv;
+
+      if (targetChanged || forceReset) {
+        activeGeneration += 1;
+        renderedConvKey = "";
+        if (targetChanged) {
+          const clearKind = targetConv === "blank" ? "blank" : "waiting";
+          clearSessionMetricsUI(clearKind, "");
+        }
+      }
+
+      lastRequestedConv = targetConv;
+      disconnectStream();
+      if (!streamActive) {
+        syncConversationSelect(latestData);
+        return;
+      }
+
+      const myStreamSeq = ++activeStreamSeq;
+      const myGen = activeGeneration;
+      const encodedConv = encodeURIComponent(targetConv);
+      const nextEs = new EventSource(pulseUrl(`/api/events?conv=${encodedConv}`));
+      es = nextEs;
+      nextEs.onopen = () => {
+        if (es !== nextEs || myStreamSeq !== activeStreamSeq) return;
+        liveDot.classList.remove("offline");
+      };
+      nextEs.onmessage = (evt) => {
+        if (es !== nextEs || myStreamSeq !== activeStreamSeq) return;
+        liveDot.classList.remove("offline");
+        try {
+          const payload = JSON.parse(evt.data);
+          if (!shouldAcceptPayload(payload, targetConv, myGen)) return;
+          renderAll(payload);
+        } catch {}
+      };
+      nextEs.onerror = () => {
+        if (es !== nextEs || myStreamSeq !== activeStreamSeq) return;
+        liveDot.classList.add("offline");
+      };
+    }
+
+    function applyHostConversationMessage(msg) {
+      if (!msg || typeof msg !== "object") return false;
+      const incomingSeq = typeof msg.seq === "number" && Number.isFinite(msg.seq) ? msg.seq : null;
+      if (incomingSeq !== null && incomingSeq < hostTarget.seq) {
+        return false;
+      }
+      const normalized = normalizeHostTarget(msg.mode, msg.convId);
+      if (!normalized) return false;
+
+      const changed = hostTarget.mode !== normalized.mode || hostTarget.convId !== normalized.convId;
+      hostTarget = {
+        mode: normalized.mode,
+        convId: normalized.convId,
+        seq: incomingSeq !== null ? incomingSeq : hostTarget.seq
+      };
+
+      // Manual selection stays pinned; only update follow label preview
+      if (selectionMode === "pinned") {
+        syncConversationSelect(latestData);
+        return true;
+      }
+
+      const nextConv = getEffectiveConvQuery();
+      if (changed || nextConv !== lastRequestedConv) {
+        hasPlayedEntrance = false;
+        connectStream(true);
+      }
+      return true;
+    }
+
+    convSelect.addEventListener("change", () => {
+      const val = String(convSelect.value || "auto").trim();
+      if (val === "auto") {
+        selectionMode = "follow";
+        pinnedConvId = "";
+      } else if (isValidConvId(val)) {
+        selectionMode = "pinned";
+        pinnedConvId = val;
+      } else {
+        return;
+      }
+      hasPlayedEntrance = false;
+      updatePinBadge();
+      connectStream(true);
+    });
+
+    capModeBtn.addEventListener("click", async () => {
+      const cur = latestData?.settings?.capMode || "compact";
+      const next = cur === "compact" ? "physical" : "compact";
+      const expectedConv = getEffectiveConvQuery();
+      const expectedGen = activeGeneration;
+      try {
+        const res = await fetch(pulseUrl("/api/settings"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ capMode: next, conv: expectedConv })
+        });
+        const j = await res.json();
+        if (j?.payload && shouldAcceptPayload(j.payload, expectedConv, expectedGen)) {
+          renderAll(j.payload);
+        }
+      } catch {}
+    });
+
+    refreshBtn.addEventListener("click", async () => {
+      refreshBtn.classList.remove("spinning");
+      void refreshBtn.offsetWidth;
+      refreshBtn.classList.add("spinning");
+      const expectedConv = getEffectiveConvQuery();
+      const expectedGen = activeGeneration;
+      try {
+        const conv = encodeURIComponent(expectedConv);
+        const res = await fetch(pulseUrl(`/api/metrics?conv=${conv}&refresh=1`));
+        const j = await res.json();
+        if (shouldAcceptPayload(j, expectedConv, expectedGen)) {
+          renderAll(j);
+        }
+      } catch {} finally {
+        setTimeout(() => refreshBtn.classList.remove("spinning"), 540);
+      }
+    });
+
+    // Forward Esc key to parent window so drawer closes reliably
+    window.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || event.defaultPrevented || window.parent === window) return;
+      window.parent.postMessage("gemini-pulse:close", "*");
+    });
+
+    // Sync theme, host conversation, and pause/resume SSE when the host drawer opens or closes
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent || !/^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(event.origin)) return;
+      if (!isTrustedHostOrigin(event.origin, event.source)) return;
+      if (!event.data || typeof event.data !== "object") return;
+      if (event.data.type === "gemini-pulse:surface") {
+        applySurface(event.data.surface, event.data.dark);
+      } else if (event.data.type === "gemini-pulse:host-conversation") {
+        applyHostConversationMessage(event.data);
+      } else if (event.data.type === "gemini-pulse:active") {
+        const nextActive = Boolean(event.data.active);
+        if (event.data.hostConversation) {
+          applyHostConversationMessage(event.data.hostConversation);
+        }
+        if (nextActive === streamActive && (nextActive ? Boolean(es) : !es)) return;
+        streamActive = nextActive;
+        if (streamActive) {
+          hasPlayedEntrance = false;
+          connectStream(false);
+        } else {
+          disconnectStream();
+        }
+      }
+    });
+
+    window.__GEMINI_PULSE_STATE__ = {
+      getState: () => ({
+        selectionMode,
+        pinnedConvId,
+        hostTarget: { ...hostTarget },
+        effectiveConv: getEffectiveConvQuery(),
+        activeGeneration,
+        activeStreamSeq,
+        streamActive
+      }),
+      isValidConvId,
+      isTrustedHostOrigin,
+      applyHostConversationMessage
+    };
+
+    if (window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: "gemini-pulse:ready" }, "*");
+      } catch {}
+    }
+
+    connectStream(false);
+  </script>
+</body>
+</html>

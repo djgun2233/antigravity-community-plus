@@ -1,0 +1,6 @@
+out/
+*.exe
+*.dll
+*.log
+*.tmp
+__pycache__/
