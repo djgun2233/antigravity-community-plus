@@ -33,6 +33,9 @@
   },
   "theme/dist/renderer.js": {
     "original": "91fad753c91a26d33039149abc63c0bf2d5a3c40bb4668de09ec364bbf7aed49",
-    "overlay": "c2822d636dc8acfe7234f1e63ffb230ac0e4e7ac835bcfd2c6e1c862607ae284"
+    "overlay": "ccd1c3e95b93962923e746452b100c5dce69355b2421d14ef57ae6f6cc5b4480",
+    "previous": [
+      "c2822d636dc8acfe7234f1e63ffb230ac0e4e7ac835bcfd2c6e1c862607ae284"
+    ]
   }
 }

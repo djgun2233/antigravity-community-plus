@@ -52,7 +52,8 @@ def prepare(gemini):
         if digest(new) != hashes["overlay"]:
             raise RuntimeError(f"Overlay checksum mismatch: {relative}")
         old = dest.read_bytes() if dest.is_file() else None
-        if (digest(old) if old is not None else None) not in {hashes["original"], hashes["overlay"]}:
+        supported = {hashes["original"], hashes["overlay"], *hashes.get("previous", ())}
+        if (digest(old) if old is not None else None) not in supported:
             raise RuntimeError(f"Installed file differs from Community Kit 3.1.0: {relative}")
         if not dest.parent.is_dir():
             raise RuntimeError(f"Install Community Kit 3.1.0 before applying the overlay: {relative}")

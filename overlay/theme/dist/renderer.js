@@ -8477,7 +8477,7 @@ if (petBridgeInfo) {
   };
 })();
 /* EDGERUNNERS-INJECT v1 END */
-return 'AGY_MUSE_PULSE_OK';
-
 if (document.body) installConversationTools();
 else document.addEventListener("DOMContentLoaded", installConversationTools, { once: true });
+
+return 'AGY_MUSE_PULSE_OK';
