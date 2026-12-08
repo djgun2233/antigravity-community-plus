@@ -1,4 +1,4 @@
-"""Apply the fusion features to an existing Antigravity Community Kit 3.1.0."""
+"""Apply the fusion features to an existing Antigravity Community Kit 3.1.0 / 3.1.1."""
 import argparse
 import hashlib
 import json
@@ -46,7 +46,7 @@ def prepare(gemini):
         dest = gemini / RELATIONS.get(relative, "config/" + relative)
         target_inside(ROOT / "overlay", ROOT / "overlay" / relative)
         target_inside(gemini, dest)
-        if not dest.parent.exists() and relative == "plugins/hakimi-pet/plugin-host.js":
+        if not dest.parent.exists() and relative.startswith("plugins/hakimi-pet/") and not (gemini / "config/plugins/hakimi-pet").is_dir():
             continue
         new = (ROOT / "overlay" / relative).read_bytes()
         if digest(new) != hashes["overlay"]:
@@ -54,9 +54,9 @@ def prepare(gemini):
         old = dest.read_bytes() if dest.is_file() else None
         supported = {hashes["original"], hashes["overlay"], *hashes.get("previous", ())}
         if (digest(old) if old is not None else None) not in supported:
-            raise RuntimeError(f"Installed file differs from Community Kit 3.1.0: {relative}")
+            raise RuntimeError(f"Installed file differs from Community Kit 3.1.0 / 3.1.1: {relative}")
         if not dest.parent.is_dir():
-            raise RuntimeError(f"Install Community Kit 3.1.0 before applying the overlay: {relative}")
+            raise RuntimeError(f"Install Community Kit 3.1.0 / 3.1.1 before applying the overlay: {relative}")
         if old != new:
             changes[dest] = (old, new)
     return changes

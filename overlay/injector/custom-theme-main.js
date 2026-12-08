@@ -13,6 +13,7 @@
 //    to renderers on dom-ready, on bounded startup backoff if Sidecar starts
 //    slightly later, and on port.txt change (zero continuous polling).
 
+const { app } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -160,6 +161,56 @@ function isPetPluginEnabled() {
     }
 }
 
+function registerPetAuxWindow(win) {
+    try {
+        const hw = require('./hubWindows');
+        if (hw && typeof hw.registerAuxWindow === 'function') {
+            hw.registerAuxWindow(win);
+        }
+    } catch (_) {}
+}
+
+function focusOrCreateHostWindow(options = {}) {
+    const mode = options && options.mode === 'toggle' ? 'toggle' : 'show';
+    try {
+        const utils = require('./utils');
+        const ls = require('./languageServer');
+        const wins = typeof utils.getLocalHubWindows === 'function' ? utils.getLocalHubWindows() : [];
+        if (wins.length > 0) {
+            const hostWin = wins[0];
+            if (mode === 'toggle' && !hostWin.isMinimized() && hostWin.isVisible() && hostWin.isFocused()) {
+                hostWin.minimize();
+                return { ok: true, action: 'minimized' };
+            }
+            if (hostWin.isMinimized()) hostWin.restore();
+            hostWin.show();
+            if (process.platform === 'win32' && typeof hostWin.setAlwaysOnTop === 'function') {
+                const wasOnTop = typeof hostWin.isAlwaysOnTop === 'function' ? hostWin.isAlwaysOnTop() : false;
+                if (!wasOnTop) {
+                    hostWin.setAlwaysOnTop(true);
+                    setTimeout(() => {
+                        try {
+                            if (!hostWin.isDestroyed()) hostWin.setAlwaysOnTop(false);
+                        } catch (_) {}
+                    }, 60);
+                }
+            }
+            hostWin.focus();
+            try { app.focus({ steal: true }); } catch (_) {}
+            return { ok: true, action: 'focused' };
+        }
+        const port = ls && typeof ls.getLsPort === 'function' ? ls.getLsPort() : 0;
+        if (typeof utils.showOrCreateWindow === 'function') {
+            utils.showOrCreateWindow(port);
+            try { app.focus({ steal: true }); } catch (_) {}
+            return { ok: true, action: 'created' };
+        }
+    } catch (err) {
+        console.error('[agy-theme] focusOrCreateHostWindow error:', err && err.message);
+    }
+    return { ok: false, action: 'unavailable' };
+}
+
 async function ensureEmbeddedPetPlugin() {
     if (!isPetPluginEnabled()) return null;
     if (embeddedPetHost && typeof embeddedPetHost.isRunning === 'function' && embeddedPetHost.isRunning()) {
@@ -174,6 +225,8 @@ async function ensureEmbeddedPetPlugin() {
             const info = await mod.start({
                 assetsDir: path.join(PET_PLUGIN_DIR, 'assets'),
                 getTelemetryPort: () => knownTelemetryPort,
+                registerAuxWindow: registerPetAuxWindow,
+                focusOrCreateHostWindow: focusOrCreateHostWindow,
             });
             return info && info.port && info.token ? info : null;
         } catch (err) {
@@ -317,9 +370,8 @@ exports.attach = function attach(wc) {
             if (petBridgeDebounce) { clearTimeout(petBridgeDebounce); petBridgeDebounce = null; }
             if (portWatch) { try { portWatch.close(); } catch (_) {} portWatch = null; }
             if (petBridgeWatch) { try { petBridgeWatch.close(); } catch (_) {} petBridgeWatch = null; }
-            if (embeddedPetHost && typeof embeddedPetHost.stop === 'function') {
-                void embeddedPetHost.stop('host-windows-closed');
-            }
+            // Keep embedded desktop pet alive when host window closes to tray/background;
+            // plugin-host tears it down cleanly on app 'before-quit'.
         }
     });
 

@@ -2,9 +2,16 @@
 
 **简体汉化、实时额度与上下文看板、会话工具，装进同一个控制中心。**
 
-本项目基于 Antigravity Community Kit 3.1.0，把受 Agy Powertools 启发的阶段汇报、会话导出和命令搜索整合进同一个控制中心。反重力本体更新后，可用桌面恢复工具重新接入这套增强功能。
+本项目基于 Antigravity Community Kit 3.1.1，把受 Agy Powertools 启发的阶段汇报、会话导出和命令搜索整合进同一个控制中心。反重力本体更新后，可用桌面恢复工具重新接入这套增强功能。
 
 [下载增强包源码](https://github.com/djgun2233/antigravity-community-plus/archive/refs/heads/main.zip) · [查看安装步骤](#安装增强版) · [查看兼容性](#兼容性与数据范围)
+
+## 3.1.1 更新内容
+
+- **底部实时指标**：直接显示平均生成速率、当前会话 Token、5 小时配额和上下文占用。窗口变窄时自动折叠次要指标。
+- **额度自动刷新**：定期向宿主请求刷新额度，减少读取到旧缓存的情况。
+- **桌宠唤回窗口**：桌宠支持双击唤回反重力主窗口，也改进了主窗口隐藏后的桌宠常驻。
+- **融合功能保留**：阶段汇报与折叠、Markdown 导出、终端命令搜索以及本机额度访问保护继续可用。
 
 ## Gemini Pulse · 额度与上下文一眼看清
 
@@ -23,7 +30,7 @@
 
 ![社区版中文控制中心，展示简体汉化、阶段汇报开关、Markdown 导出和命令搜索。](docs/images/control-center.png)
 
-*社区版控制中心预览，开关状态用于演示。*
+*社区版控制中心预览（3.1.0 界面），开关状态用于演示。*
 
 | 功能 | 使用方式 |
 | --- | --- |
@@ -36,9 +43,9 @@
 
 ## 安装增强版
 
-需要 Windows、Python 3.10+、默认用户安装路径下的 Antigravity，以及一套能正常运行的 Community Kit 3.1.0。**Powertools 无需另装。**
+需要 Windows、Python 3.10+、默认用户安装路径下的 Antigravity，以及一套能正常运行的 Community Kit 3.1.0 或 3.1.1。**Powertools 无需另装。**
 
-1. 安装 [Antigravity Community Kit v3.1.0](https://github.com/yuhaojie217/antigravity-community-kit/releases/tag/v3.1.0)。
+1. 首次使用请安装 [Antigravity Community Kit v3.1.1](https://github.com/yuhaojie217/antigravity-community-kit/releases/tag/v3.1.1)。已安装本项目的 3.1.0 融合版，或已有干净的 Community Kit 3.1.0，可从第 2 步直接增量更新。
 2. [下载本项目源码](https://github.com/djgun2233/antigravity-community-plus/archive/refs/heads/main.zip)并解压。完全退出反重力，包括右下角托盘进程。
 3. 在解压目录打开 PowerShell，先检查兼容性，再安装：
 
@@ -73,11 +80,11 @@
 
 ## 兼容性与数据范围
 
-- **实测组合**：Antigravity 2.38.0 + Community Kit 3.1.0。反重力更新后的兼容性取决于宿主结构及本机恢复脚本。
+- **实测组合**：Antigravity 2.38.0 + Community Kit 3.1.1。已验证从 3.1.0 融合版增量升级。反重力更新后的兼容性取决于宿主结构及本机恢复脚本。
 - **额度显示**：配额项和重置时间以宿主返回的数据为准，续航是基于样本的估计。
 - **会话显示**：阶段汇报依赖模型遵循规则，Markdown 和命令搜索以本机可读的会话记录为准。
 - **数据保护**：额度、导出和命令搜索接口保留本机访问保护。演示图使用合成数据及独立渲染环境，未使用真实账号或聊天记录。
 
 ## 致谢
 
-基于 [Antigravity Community Kit](https://github.com/yuhaojie217/antigravity-community-kit) 3.1.0。阶段汇报、Markdown 导出和终端命令搜索的整合思路参考 [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools)。详见 [开源许可与署名](NOTICES.md)。
+基于 [Antigravity Community Kit](https://github.com/yuhaojie217/antigravity-community-kit) 3.1.1。阶段汇报、Markdown 导出和终端命令搜索的整合思路参考 [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools)。详见 [开源许可与署名](NOTICES.md)。

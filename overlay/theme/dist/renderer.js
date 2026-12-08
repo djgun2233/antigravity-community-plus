@@ -12,7 +12,7 @@ const AGY_THEMES = {};
 const THEME_STORE = 'agy-theme-mode:v1';
 const DIAL_SOUND_STORE = 'agy-dial-sound:v1';
 const MUSE_COLLAPSED_STORE = 'agy-hakimi-collapsed:v1';
-const KIT_VERSION = '3.1.0';
+const KIT_VERSION = '3.1.1';
 const KIT_REPO = 'yuhaojie217/antigravity-community-kit';
 const KIT_PREFS_STORE = 'agy-kit-prefs:protected-v2';
 const KIT_UPDATE_STORE = 'agy-kit-update-cache:v1';
@@ -284,6 +284,9 @@ function applyKitPrefs() {
   const ctxBtn = document.getElementById('agy-codex-ctx-btn');
   if (ctxBtn) {
     ctxBtn.style.display = kitPrefs.pulse ? '' : 'none';
+    if (kitPrefs.pulse && typeof syncCodexCtxDensity === 'function') {
+      syncCodexCtxDensity();
+    }
   }
   if (!kitPrefs.pulse && typeof closePulseViews === 'function') {
     closePulseViews(false);
@@ -916,16 +919,16 @@ body.theme-dark #hakimi-say::after {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 12px;
   height: 26px;
-  padding: 0 7.5px;
-  margin-right: 3px;
+  padding: 0 8px;
+  margin-right: 4px;
   border-radius: 7px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--gs-ink-2, #5f6368);
-  font-size: 11.5px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 450;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -952,6 +955,54 @@ body.theme-dark #hakimi-say::after {
 #agy-codex-ctx-btn .codex-ring-fg {
   stroke: var(--gs-accent, #1a73e8);
   transition: stroke-dashoffset 0.26s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.2s ease;
+}
+#agy-codex-ctx-btn .codex-ctx-seg,
+#agy-codex-ctx-btn .codex-ctx-ring-grp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+#agy-codex-ctx-btn .codex-ctx-ico {
+  width: 13.5px;
+  height: 13.5px;
+  flex-shrink: 0;
+  opacity: 0.72;
+}
+#agy-codex-ctx-btn .codex-ctx-v {
+  font-size: 11.5px;
+  font-weight: 450;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+#agy-codex-ctx-btn .codex-ctx-pct {
+  font-size: 11.5px;
+  font-weight: 500;
+}
+#agy-codex-ctx-btn[data-q5h-level="warn"] .codex-seg-q5h { color: #b45309; }
+body.theme-dark #agy-codex-ctx-btn[data-q5h-level="warn"] .codex-seg-q5h,
+html.dark #agy-codex-ctx-btn[data-q5h-level="warn"] .codex-seg-q5h { color: #fbbf24; }
+#agy-codex-ctx-btn[data-q5h-level="danger"] .codex-seg-q5h { color: #dc2626; font-weight: 600; }
+body.theme-dark #agy-codex-ctx-btn[data-q5h-level="danger"] .codex-seg-q5h,
+html.dark #agy-codex-ctx-btn[data-q5h-level="danger"] .codex-seg-q5h { color: #f87171; }
+/* Hide empty segments & responsive collapse tiers to prevent toolbar crowding */
+#agy-codex-ctx-btn[data-has-cum="0"] .codex-seg-cum,
+#agy-codex-ctx-btn[data-has-rate="0"] .codex-seg-rate,
+#agy-codex-ctx-btn[data-has-q5h="0"] .codex-seg-q5h,
+#agy-codex-ctx-btn[data-tier="compact"] .codex-seg-rate,
+#agy-codex-ctx-btn[data-tier="quota"] .codex-seg-cum,
+#agy-codex-ctx-btn[data-tier="quota"] .codex-seg-rate,
+#agy-codex-ctx-btn[data-tier="pct"] .codex-ctx-seg,
+#agy-codex-ctx-btn[data-tier="ring"] .codex-ctx-pct,
+#agy-codex-ctx-btn[data-tier="ring"] .codex-ctx-seg {
+  display: none;
+}
+#agy-codex-ctx-btn[data-tier="pct"],
+#agy-codex-ctx-btn[data-tier="ring"] {
+  gap: 0;
+}
+#agy-codex-ctx-btn[data-tier="ring"] {
+  padding: 0 5.5px;
 }
 #agy-codex-ctx-btn[data-level="warn"] .codex-ring-fg { stroke: #d97706; }
 #agy-codex-ctx-btn[data-level="warn"] .codex-ctx-pct { color: #b45309; }
@@ -3350,6 +3401,7 @@ function mountMuseHakimi() {
     window.addEventListener('resize', () => {
       layoutMuseStage();
       positionCodexPopover();
+      if (typeof syncCodexCtxDensity === 'function') syncCodexCtxDensity();
     });
     document.addEventListener('scroll', (ev) => {
       const t = ev.target;
@@ -3864,7 +3916,7 @@ function renderCodexPopoverContent(payload) {
       : (usedPct >= 60 ? (isHostDarkMode() ? '#fbbf24' : '#d97706') : 'var(--gs-accent, #1a73e8)');
     const trackCol = isHostDarkMode() ? '#293240' : 'rgba(128,138,155,0.18)';
 
-    const rate = m.latestStepTokPerSec > 0 ? m.latestStepTokPerSec : (m.avgTokPerSec || 0);
+    const rate = m.avgTokPerSec > 0 ? m.avgTokPerSec : 0;
     const activePool = payload.quota && payload.quota.activePool;
     let quotaHtml = '';
     if (activePool) {
@@ -3895,7 +3947,6 @@ function renderCodexPopoverContent(payload) {
         '<div class="cpop-ring-info">' +
           '<div class="cpop-ring-top">' +
             '<span class="cpop-big">' + fmtCompact(m.latestContextTokens) + ' <small>/ ' + fmtCompact(m.contextLimit) + '</small></span>' +
-            '<span class="cpop-rem" style="color:' + ringCol + '">剩 ' + m.remainingPct + '%</span>' +
           '</div>' +
           '<div class="cpop-sub">' +
             '<span>缓存 ' + Math.round(m.latestCacheHitPct || m.avgCacheHitPct || 0) + '%</span>' +
@@ -3916,6 +3967,75 @@ function renderCodexPopoverContent(payload) {
   }
 }
 
+function syncCodexCtxDensity(composerHint) {
+  const btn = document.getElementById('agy-codex-ctx-btn');
+  if (!btn || btn.style.display === 'none') return;
+  const composer = composerHint || btn.closest('.surface-composer') || document.querySelector('.surface-composer');
+  const composerW = composer ? composer.getBoundingClientRect().width : 0;
+  if (!composerW) return;
+
+  // Measure actual free corridor between rightmost left-side toolbar button and right-side anchor button.
+  // Independent of flex-1 spacers and independent of btn's own width (prevents oscillation).
+  let budget = composerW - 340;
+  const rightAnchor = btn.nextElementSibling;
+  if (rightAnchor) {
+    const ar = rightAnchor.getBoundingClientRect();
+    if (ar.width > 0 && ar.height > 0) {
+      const rowCy = ar.top + ar.height / 2;
+      const controls = composer.querySelectorAll('button, [role="button"]');
+      let leftMaxRight = 0;
+      for (let i = 0; i < controls.length; i++) {
+        const el = controls[i];
+        if (el === btn || el === rightAnchor || btn.contains(el) || rightAnchor.contains(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        const cy = r.top + r.height / 2;
+        if (Math.abs(cy - rowCy) > 22) continue;
+        if (r.left >= ar.left - 2) continue;
+        if (r.right > leftMaxRight) leftMaxRight = r.right;
+      }
+      if (leftMaxRight > 0) {
+        budget = ar.left - leftMaxRight - 20;
+      }
+    }
+  }
+
+  let tier = 'pct';
+  if (budget < 58 || composerW < 300) {
+    tier = 'ring';
+  } else if (budget >= 295) {
+    tier = 'full';
+  } else if (budget >= 205) {
+    tier = 'compact';
+  } else if (budget >= 130) {
+    tier = 'quota';
+  } else {
+    tier = 'pct';
+  }
+
+  if (btn.getAttribute('data-tier') !== tier) {
+    btn.setAttribute('data-tier', tier);
+  }
+}
+
+function applyQuota5hToBtn(btn, quotaObj) {
+  const q5hEl = btn.querySelector('.codex-ctx-q5h');
+  const w5h = quotaObj && quotaObj.activePool && quotaObj.activePool.window5h;
+  const rem = w5h && Number.isFinite(w5h.remainingPct)
+    ? Math.max(0, Math.min(100, Math.round(w5h.remainingPct)))
+    : null;
+  if (rem !== null) {
+    const txt = '5h ' + rem + '%';
+    if (q5hEl && q5hEl.textContent !== txt) q5hEl.textContent = txt;
+    btn.setAttribute('data-has-q5h', '1');
+    btn.setAttribute('data-q5h-level', rem < 20 ? 'danger' : (rem < 45 ? 'warn' : 'ok'));
+  } else {
+    if (q5hEl && q5hEl.textContent !== '') q5hEl.textContent = '';
+    btn.setAttribute('data-has-q5h', '0');
+    btn.setAttribute('data-q5h-level', 'ok');
+  }
+}
+
 function clearCodexRingUI(stateKind) {
   const prevQuota = window.__agyLastTelemetry && window.__agyLastTelemetry.quota ? window.__agyLastTelemetry.quota : null;
   window.__agyLastTelemetry = {
@@ -3930,9 +4050,17 @@ function clearCodexRingUI(stateKind) {
   if (btn) {
     const fg = btn.querySelector('.codex-ring-fg');
     const lbl = btn.querySelector('.codex-ctx-pct');
+    const cumEl = btn.querySelector('.codex-ctx-cum');
+    const rateEl = btn.querySelector('.codex-ctx-rate');
     if (fg) fg.setAttribute('stroke-dashoffset', '33.93');
     if (lbl && lbl.textContent !== '--%') lbl.textContent = '--%';
+    if (cumEl && cumEl.textContent !== '') cumEl.textContent = '';
+    if (rateEl && rateEl.textContent !== '') rateEl.textContent = '';
     btn.setAttribute('data-level', 'normal');
+    btn.setAttribute('data-has-cum', '0');
+    btn.setAttribute('data-has-rate', '0');
+    applyQuota5hToBtn(btn, prevQuota);
+    syncCodexCtxDensity();
   }
   const pop = document.getElementById('agy-codex-ctx-popover');
   if (pop && pop.classList.contains('open')) {
@@ -3957,20 +4085,38 @@ function updateTelemetryUI(payload, expectedGen, expectedConv) {
   if (btn) {
     const fg = btn.querySelector('.codex-ring-fg');
     const lbl = btn.querySelector('.codex-ctx-pct');
-    if (m) {
+    const cumEl = btn.querySelector('.codex-ctx-cum');
+    const rateEl = btn.querySelector('.codex-ctx-rate');
+    if (m && (m.cumulativeTokens > 0 || m.latestContextTokens > 0 || m.steps > 0)) {
       const pct = Math.max(0, Math.min(100, Number(m.contextPct || 0)));
       const circ = 33.93; // 2 * pi * 5.4
       const offset = circ * (1 - pct / 100);
       if (fg) fg.setAttribute('stroke-dashoffset', offset.toFixed(2));
       const label = Math.round(pct) + '%';
       if (lbl && lbl.textContent !== label) lbl.textContent = label;
+      const cumVal = Number(m.cumulativeTokens || m.latestContextTokens || 0);
+      const hasCum = cumVal > 0;
+      const cumText = hasCum ? fmtCompact(cumVal) + ' tok' : '';
+      if (cumEl && cumEl.textContent !== cumText) cumEl.textContent = cumText;
+      const rateVal = m.avgTokPerSec > 0 ? m.avgTokPerSec : 0;
+      const hasRate = rateVal > 0;
+      const rateText = hasRate ? (rateVal >= 100 ? Math.round(rateVal) + ' tok/s' : rateVal.toFixed(1) + ' tok/s') : '';
+      if (rateEl && rateEl.textContent !== rateText) rateEl.textContent = rateText;
       const level = pct >= 82 ? 'danger' : (pct >= 60 ? 'warn' : 'normal');
       btn.setAttribute('data-level', level);
+      btn.setAttribute('data-has-cum', hasCum ? '1' : '0');
+      btn.setAttribute('data-has-rate', hasRate ? '1' : '0');
     } else {
       if (fg) fg.setAttribute('stroke-dashoffset', '33.93');
       if (lbl && lbl.textContent !== '--%') lbl.textContent = '--%';
+      if (cumEl && cumEl.textContent !== '') cumEl.textContent = '';
+      if (rateEl && rateEl.textContent !== '') rateEl.textContent = '';
       btn.setAttribute('data-level', 'normal');
+      btn.setAttribute('data-has-cum', '0');
+      btn.setAttribute('data-has-rate', '0');
     }
+    applyQuota5hToBtn(btn, payload.quota);
+    syncCodexCtxDensity();
   }
 
   const pop = document.getElementById('agy-codex-ctx-popover');
@@ -4822,12 +4968,37 @@ function mountCodexRingAndTopTheme() {
         ctxBtn.setAttribute('aria-label', '查看上下文窗口与模型额度');
         ctxBtn.setAttribute('aria-controls', 'agy-pulse-drawer');
         ctxBtn.setAttribute('aria-expanded', String(document.getElementById('agy-pulse-drawer')?.classList.contains('open') === true));
+        ctxBtn.setAttribute('data-has-cum', '0');
+        ctxBtn.setAttribute('data-has-rate', '0');
+        ctxBtn.setAttribute('data-has-q5h', '0');
+        ctxBtn.setAttribute('data-q5h-level', 'ok');
+        ctxBtn.setAttribute('data-tier', 'pct');
         ctxBtn.innerHTML =
-          '<svg class="codex-ring-svg" viewBox="0 0 16 16" fill="none">' +
-            '<circle class="codex-ring-bg" cx="8" cy="8" r="5.4" stroke-width="2.1"/>' +
-            '<circle class="codex-ring-fg" cx="8" cy="8" r="5.4" stroke-width="2.1" stroke-dasharray="33.93" stroke-dashoffset="33.93" stroke-linecap="round"/>' +
-          '</svg>' +
-          '<span class="codex-ctx-pct">--%</span>';
+          '<span class="codex-ctx-seg codex-seg-rate">' +
+            '<svg class="codex-ctx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+              '<path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>' +
+            '</svg>' +
+            '<span class="codex-ctx-v codex-ctx-rate"></span>' +
+          '</span>' +
+          '<span class="codex-ctx-seg codex-seg-cum">' +
+            '<svg class="codex-ctx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+              '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>' +
+            '</svg>' +
+            '<span class="codex-ctx-v codex-ctx-cum"></span>' +
+          '</span>' +
+          '<span class="codex-ctx-seg codex-seg-q5h">' +
+            '<svg class="codex-ctx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+              '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' +
+            '</svg>' +
+            '<span class="codex-ctx-v codex-ctx-q5h"></span>' +
+          '</span>' +
+          '<span class="codex-ctx-ring-grp">' +
+            '<svg class="codex-ring-svg" viewBox="0 0 16 16" fill="none">' +
+              '<circle class="codex-ring-bg" cx="8" cy="8" r="5.4" stroke-width="2.1"/>' +
+              '<circle class="codex-ring-fg" cx="8" cy="8" r="5.4" stroke-width="2.1" stroke-dasharray="33.93" stroke-dashoffset="33.93" stroke-linecap="round"/>' +
+            '</svg>' +
+            '<span class="codex-ctx-pct">--%</span>' +
+          '</span>';
 
         ctxBtn.addEventListener('mouseenter', () => {
           if (document.getElementById('agy-pulse-drawer')?.classList.contains('open')) return;
@@ -4873,6 +5044,7 @@ function mountCodexRingAndTopTheme() {
       }
       ctxBtn.style.display = kitPrefs.pulse ? '' : 'none';
       if (window.__agyLastTelemetry) updateTelemetryUI(window.__agyLastTelemetry);
+      syncCodexCtxDensity(composer);
     }
   }
 
@@ -6496,11 +6668,13 @@ let museSettleTimer = 0;
 function scheduleMuseRelayout() {
   layoutArtLayer();
   layoutMuseStage();
+  if (typeof syncCodexCtxDensity === 'function') syncCodexCtxDensity();
   if (museSettleTimer) window.clearTimeout(museSettleTimer);
   // Catch final position after sidebar / side-pane CSS width transitions finish
   museSettleTimer = window.setTimeout(() => {
     museSettleTimer = 0;
     layoutMuseStage();
+    if (typeof syncCodexCtxDensity === 'function') syncCodexCtxDensity();
   }, 260);
 }
 
@@ -6625,17 +6799,30 @@ function ensureObserver() {
   }
 }
 
-const HOST_NEW_CHAT_NAME_RX = /^(?:\+\s*)?(新建对话|New Chat|New Conversation)$/i;
+const HOST_NEW_CHAT_NAME_RX = /(?:new\s*(?:chat|conversation|thread|session)|(?:新建|开启|开始|发起)?\s*新(?:对话|会话|聊天))/i;
 const HOST_NEW_CHAT_EXCLUDE_SEL =
   OWN_CONTROL_SEL + ', .surface-composer, [data-testid="title-menu-bar"], [data-testid="app-logo-menu-trigger"], [role="dialog"], [role="menu"], [role="listbox"]';
+const HOST_NEW_CHAT_ATTR_SEL =
+  '[data-testid*="new-chat"], [data-testid*="new-conversation"], [data-testid*="new-thread"], a[href="/new"], a[href$="/new"], a[href="#/new"]';
 
 function findHostNewChatControl(root) {
   const scopeRoot = root || document;
-  const nav = scopeRoot.querySelector ? scopeRoot.querySelector('div[role="navigation"], [role="navigation"]') : null;
-  const searchRoot = nav || scopeRoot;
-  if (!searchRoot || typeof searchRoot.querySelectorAll !== 'function') return null;
+  if (!scopeRoot || typeof scopeRoot.querySelectorAll !== 'function') return null;
   const vw = window.innerWidth || 1280;
   const vh = window.innerHeight || 800;
+
+  // 1. Language-agnostic stable attributes / routes first (immune to any i18n pack)
+  const attrMatches = scopeRoot.querySelectorAll(HOST_NEW_CHAT_ATTR_SEL);
+  for (let i = 0; i < attrMatches.length; i++) {
+    const el = attrMatches[i];
+    if (!el || (el.closest && el.closest(HOST_NEW_CHAT_EXCLUDE_SEL))) continue;
+    if (!isInteractiveElementVisible(el, vw, vh)) continue;
+    return el;
+  }
+
+  // 2. Broad multi-locale text / aria / title match inside navigation sidebar
+  const nav = scopeRoot.querySelector ? scopeRoot.querySelector('div[role="navigation"], [role="navigation"]') : null;
+  const searchRoot = nav || scopeRoot;
   const candidates = searchRoot.querySelectorAll('button, a, [role="button"]');
   for (let i = 0; i < candidates.length; i++) {
     const el = candidates[i];
@@ -6644,7 +6831,6 @@ function findHostNewChatControl(root) {
     const aria = String(el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
     const title = String(el.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
     const txt = String(el.textContent || '').replace(/\s+/g, ' ').trim();
-    // Require explicit accessible name or button text; never match bare '+' icon buttons.
     if (HOST_NEW_CHAT_NAME_RX.test(aria) || HOST_NEW_CHAT_NAME_RX.test(title) || HOST_NEW_CHAT_NAME_RX.test(txt)) {
       return el;
     }
@@ -6652,23 +6838,53 @@ function findHostNewChatControl(root) {
   return null;
 }
 
+function focusComposerInputSoon() {
+  window.setTimeout(() => {
+    try {
+      const inp = document.querySelector('.surface-composer [contenteditable="true"], .surface-composer textarea');
+      if (inp && typeof inp.focus === 'function') inp.focus();
+    } catch (_) {}
+  }, 180);
+}
+
 function triggerHostNewChat(options) {
   const opts = options && typeof options === 'object' ? options : {};
   const ctrl = findHostNewChatControl(opts.root || document);
-  if (!ctrl) {
-    return { ok: false, reason: 'new-chat-control-not-found', accessibleName: '新建对话' };
+  if (ctrl) {
+    const matchedName = String(
+      ctrl.getAttribute('aria-label') || ctrl.getAttribute('title') || ctrl.textContent || 'new-chat'
+    ).replace(/\s+/g, ' ').trim();
+    if (opts.dryRun) {
+      return { ok: true, dryRun: true, matchedName, method: 'dom' };
+    }
+    try {
+      ctrl.click();
+      focusComposerInputSoon();
+      return { ok: true, dryRun: false, matchedName, method: 'dom' };
+    } catch (err) {
+      return { ok: false, reason: String((err && err.message) || err || 'click-failed'), matchedName };
+    }
   }
-  const matchedName = String(
-    ctrl.getAttribute('aria-label') || ctrl.getAttribute('title') || ctrl.textContent || ''
-  ).replace(/\s+/g, ' ').trim();
+
+  // 3. Language-independent shortcut fallback (works even when sidebar is collapsed or third-party i18n renames labels)
   if (opts.dryRun) {
-    return { ok: true, dryRun: true, matchedName };
+    return { ok: true, dryRun: true, matchedName: 'Ctrl+N', method: 'shortcut' };
   }
   try {
-    ctrl.click();
-    return { ok: true, dryRun: false, matchedName };
+    const ev = new KeyboardEvent('keydown', {
+      key: 'n',
+      code: 'KeyN',
+      keyCode: 78,
+      which: 78,
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    (document.activeElement || document.body || window).dispatchEvent(ev);
+    focusComposerInputSoon();
+    return { ok: true, dryRun: false, matchedName: 'Ctrl+N', method: 'shortcut' };
   } catch (err) {
-    return { ok: false, reason: String((err && err.message) || err || 'click-failed'), matchedName };
+    return { ok: false, reason: 'new-chat-control-not-found', accessibleName: '新建对话' };
   }
 }
 
